@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchLiveAvailable } from "@/lib/client/api";
+import { recordDeletes, signOut as cloudSignOut } from "@/lib/client/cloud";
+import { deletesForPerson } from "@/lib/cloud/sync-core";
 import * as db from "@/lib/client/db";
 import { addSampleFamily, hasProfile, removeSampleFamily } from "@/lib/client/profile";
 import type { LanguageCode } from "@/lib/languages";
@@ -10,6 +12,7 @@ import { sortPeople, type Person } from "@/lib/people";
 import type { Dose } from "@/lib/schedule";
 import { DEFAULT_SETTINGS, type DoseTaken, type Settings, type Visit } from "@/lib/types";
 import { usePapers } from "./papers/usePapers";
+import { useCloud } from "./useCloud";
 
 /**
  * Everything the app remembers on this phone, loaded once, plus whether live
@@ -26,7 +29,7 @@ export function useAppData() {
   const [liveState, setLive] = useState<boolean | null>(null);
   const live = liveState === true;
   const paperQueue = usePapers(live, liveState !== null);
-  const { reloadPapers, forgetPapers } = paperQueue;
+  const { reloadPapers, forgetPapers, papers } = paperQueue;
   // The latest settings, so two quick updates never overwrite each other.
   const settingsRef = useRef<Settings>(DEFAULT_SETTINGS);
   const applySettings = useCallback((next: Settings) => {
@@ -90,6 +93,7 @@ export function useAppData() {
 
   const removePerson = useCallback(
     async (personId: string) => {
+      await recordDeletes(deletesForPerson(personId, { visits, doses: taken, papers }));
       await db.deletePerson(personId, visits, taken);
       const gone = new Set(visits.filter((v) => v.personId === personId).map((v) => v.id));
       setVisits((vs) => vs.filter((v) => v.personId !== personId));
@@ -98,7 +102,7 @@ export function useAppData() {
       setBackgrounds((bs) => bs.filter((b) => b.personId !== personId));
       forgetPapers(personId);
     },
-    [forgetPapers, taken, visits],
+    [forgetPapers, papers, taken, visits],
   );
 
   const dropSampleFamily = useCallback(async () => {
@@ -121,6 +125,7 @@ export function useAppData() {
 
   const deleteBackground = useCallback(async (personId: string) => {
     setBackgrounds((bs) => bs.filter((b) => b.personId !== personId));
+    await recordDeletes([{ kind: "history", id: personId }]);
     await db.deleteBackground(personId);
   }, []);
 
@@ -165,11 +170,14 @@ export function useAppData() {
 
   const unmarkTaken = useCallback(async (key: string) => {
     justTaken.current.delete(key);
+    await recordDeletes([{ kind: "dose", id: key }]);
     await db.deleteDose(key);
     setTaken((ds) => ds.filter((x) => x.key !== key));
   }, []);
 
   const clearEverything = useCallback(async () => {
+    // Signed out first, so an empty phone is not filled again from the backup. The backup itself is kept.
+    await cloudSignOut();
     await db.clearAll();
     applySettings(DEFAULT_SETTINGS);
     setPeople([]);
@@ -178,6 +186,24 @@ export function useAppData() {
     setBackgrounds([]);
     await reloadPapers();
   }, [applySettings, reloadPapers]);
+
+  /** Reads everything again from this phone's storage (after records arrived from the backup). */
+  const reloadAll = useCallback(async () => {
+    const s = await db.loadSettings();
+    const [p, v, d, b] = await Promise.all([db.loadPeople(), db.loadVisits(s.ownerId), db.loadDoses(), db.loadBackgrounds()]);
+    applySettings(s);
+    setPeople(sortPeople(p));
+    setVisits(v);
+    setTaken(d);
+    setBackgrounds(b);
+    await reloadPapers();
+  }, [applySettings, reloadPapers]);
+
+  const changeSignal = useMemo(
+    () => [settings, people, visits, taken, backgrounds, papers],
+    [settings, people, visits, taken, backgrounds, papers],
+  );
+  const cloud = useCloud(reloadAll, changeSignal);
 
   const owner = useMemo(() => people.find((p) => p.id === settings.ownerId) ?? null, [people, settings.ownerId]);
   const activePerson = useMemo(
@@ -211,6 +237,7 @@ export function useAppData() {
     unmarkTaken,
     isJustTaken,
     clearEverything,
+    cloud,
   };
 }
 

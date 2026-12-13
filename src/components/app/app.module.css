@@ -2934,3 +2934,53 @@ button.openCheck {
     display: none;
   }
 }
+
+/* ---------- Cloud backup (Settings) ---------- */
+.cloudForm {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.cloudField {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.cloudLabel {
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.cloudInput {
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0 var(--s-4);
+  border: var(--control-w) solid var(--c-line-strong);
+  border-radius: var(--r-md);
+  background: var(--c-bg);
+  font-size: var(--t-lg);
+  transition:
+    border-color var(--dur-feedback) var(--ease-out),
+    box-shadow var(--dur-feedback) var(--ease-out);
+}
+
+.cloudInput:focus {
+  outline: none;
+  border-color: var(--c-brand);
+  box-shadow: 0 0 0 4px var(--c-brand-soft);
+}
+
+.cloudStatus {
+  margin: 0;
+  color: var(--c-ink);
+  font-size: var(--t-md);
+  font-weight: 600;
+}
+
+.cloudError {
+  margin: 0;
+  color: var(--c-danger);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}

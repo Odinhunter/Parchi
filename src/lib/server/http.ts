@@ -17,6 +17,12 @@ const STATUS: Record<ServerErrorCode, number> = {
   upstream_error: 502,
   upstream_quota: 502,
   timeout: 504,
+  cloud_off: 404,
+  signed_out: 401,
+  bad_login: 401,
+  email_taken: 409,
+  weak_password: 400,
+  too_many_deletes: 409,
 };
 
 const NO_STORE = { "Cache-Control": "no-store" };

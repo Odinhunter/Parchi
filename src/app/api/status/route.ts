@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { isSarvamConfigured } from "@/lib/server/config";
+import { isSarvamConfigured, readCloudConfig } from "@/lib/server/config";
 
-// Tells the app whether live AI is available. It reports only true or false,
-// never the key or any part of it.
+// Tells the app whether live AI and cloud backup are available. It reports
+// only true or false, never a key or any part of one.
 export const dynamic = "force-dynamic";
 
 export function GET() {
   return NextResponse.json(
-    { sarvam: isSarvamConfigured() },
+    { sarvam: isSarvamConfigured(), cloud: readCloudConfig() !== null },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

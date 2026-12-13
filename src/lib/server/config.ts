@@ -25,3 +25,28 @@ export function readSarvamKey(env: SarvamEnv = process.env): string | null {
 export function isSarvamConfigured(env: SarvamEnv = process.env): boolean {
   return readSarvamKey(env) !== null;
 }
+
+/**
+ * Cloud backup (Supabase). Both values are needed; the key is the project's
+ * publishable ("anon") key, which can do nothing on its own: every read and
+ * write also needs a signed-in user's token, and the database's row rules
+ * decide what that user may touch. CLOUD_ENABLED=false switches it off.
+ */
+export interface CloudConfig {
+  url: string;
+  key: string;
+}
+
+export function readCloudConfig(env: SarvamEnv = process.env): CloudConfig | null {
+  if (env.CLOUD_ENABLED?.trim().toLowerCase() === "false") return null;
+  const url = env.SUPABASE_URL?.trim().replace(/\/+$/, "");
+  const key = env.SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (!url || !key || !KEY_PATTERN.test(key) || PLACEHOLDERS.has(key.toLowerCase())) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" && parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1") return null;
+  } catch {
+    return null;
+  }
+  return { url, key };
+}

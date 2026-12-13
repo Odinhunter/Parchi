@@ -8,6 +8,9 @@ import { personTone, type Person } from "@/lib/people";
 import styles from "../app.module.css";
 import { ImportRecordsButton } from "../ImportRecordsButton";
 import { both, Icon } from "../ui";
+import type { CloudStatus } from "../useCloud";
+import type { ApiErrorCode } from "@/lib/api-errors";
+import { CloudSection } from "./CloudSection";
 
 /** Screen language, the family, and removing data. */
 export function SettingsView({
@@ -19,6 +22,7 @@ export function SettingsView({
   onAddPerson,
   onDropSample,
   onClearEverything,
+  cloud,
 }: {
   lang: LanguageCode;
   people: Person[];
@@ -28,6 +32,13 @@ export function SettingsView({
   onAddPerson: () => void;
   onDropSample: () => void;
   onClearEverything: () => void;
+  cloud: {
+    status: CloudStatus;
+    signIn: (mode: "login" | "signup", email: string, password: string) => Promise<ApiErrorCode | null>;
+    syncNow: () => Promise<void>;
+    replaceWithBackup: () => Promise<void>;
+    signOut: () => Promise<void>;
+  };
 }) {
   const [confirmClear, setConfirmClear] = useState(false);
   const [recordsMessage, setRecordsMessage] = useState<string | null>(null);
@@ -81,6 +92,15 @@ export function SettingsView({
           ))}
         </div>
       </section>
+
+      <CloudSection
+        lang={lang}
+        status={cloud.status}
+        onSignIn={cloud.signIn}
+        onSyncNow={() => void cloud.syncNow()}
+        onReplace={() => void cloud.replaceWithBackup()}
+        onSignOut={() => void cloud.signOut()}
+      />
 
       <section aria-labelledby="set-records" className={styles.recordsActions}>
         <h2 id="set-records" className={styles.sectionHead}>

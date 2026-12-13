@@ -1002,6 +1002,7 @@ export default function VoiceApp() {
           onAddPerson={() => go({ name: "person", personId: null, from: "settings" })}
           onDropSample={() => void onDropSample()}
           onClearEverything={() => void onClearEverything()}
+          cloud={data.cloud}
         />
       );
       break;
