@@ -44,7 +44,7 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
 
   // The app opens on the phone holder's card, in Tamil.
   await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByRole("heading", { name: ta("greeting").replace("{name}", "Ravi") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: ta("dayOf").replace("{name}", "Ravi") })).toBeVisible();
 
   // Remembered after a reload; /start now goes straight to the app.
   await page.reload();
@@ -54,8 +54,8 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
 
   // Home is in the phone's language (Tamil) whoever is picked, with no second language.
   await page.getByRole("radio", { name: /Kamala/ }).click();
-  await expect(page.getByRole("button", { name: ta("speak"), exact: true })).toBeVisible();
-  await expect(page.getByText(t("hi-IN", "speak"), { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: ta("recordVisit"), exact: true })).toBeVisible();
+  await expect(page.getByText(t("hi-IN", "recordVisit"), { exact: true })).toHaveCount(0);
 
   // Kamala's screens are in the phone's language too (Tamil), title and tab bar included.
   await page.getByRole("button", { name: ta("tab.medicines") }).first().click();
@@ -123,7 +123,8 @@ test("relation and sex fill each other in, and a birthday that does not fit gets
   await page.getByLabel("Birthday").fill("1970-05-05");
   await page.getByRole("button", { name: "Save details" }).click();
   await page.getByRole("button", { name: "Settings" }).first().click();
-  await expect(page.getByRole("button", { name: /Soham/ })).toContainText("Brother");
-  await expect(page.getByRole("button", { name: /Soham/ })).not.toContainText("or sister");
+  const soham = page.getByRole("button", { name: /Soham/ }).filter({ hasText: "Brother" });
+  await expect(soham).toBeVisible();
+  await expect(soham).not.toContainText("or sister");
   noErrors();
 });

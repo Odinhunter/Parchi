@@ -68,13 +68,13 @@ test("capture every screen", async ({ page, browser }) => {
   // The app, with the sample family.
   await attempt("home", async () => {
     await page.goto("/app?sample=1");
-    await page.getByRole("heading", { name: "Hello, Lakshmi" }).waitFor();
+    await page.getByRole("heading", { name: "Lakshmi’s day" }).waitFor();
     await shot(page, "10-home");
   });
   // One visit to the saved screen, then a second one to see the fix screen.
   const toConfirm = async () => {
     await page.goto("/app");
-    await page.getByRole("button", { name: "Speak", exact: true }).click();
+    await page.getByRole("button", { name: "Record a visit", exact: true }).click();
     await page.waitForTimeout(600);
     await shot(page, "11-listening");
     await page.getByRole("button", { name: /Done|हो गया/ }).first().click();
@@ -98,14 +98,14 @@ test("capture every screen", async ({ page, browser }) => {
   });
   for (const [tab, name] of [
     ["Medicines", "20-medicines"],
-    ["Visits", "21-visits"],
+    ["Records", "21-visits"],
     ["Doctor card", "23-doctor"],
   ] as const) {
     await attempt(name, async () => {
       await page.goto("/app");
       await page.getByRole("button", { name: tab, exact: true }).click();
       await shot(page, name);
-      if (tab === "Visits") {
+      if (tab === "Records") {
         await page.locator("ul button").first().click();
         await shot(page, "22-visit-detail");
       }

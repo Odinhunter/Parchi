@@ -6,7 +6,7 @@
   place-items: center;
   flex: 0 0 auto;
   border-radius: 50%;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -23,9 +23,9 @@
 }
 
 .avatarLg {
-  width: 64px;
-  height: 64px;
-  font-size: var(--t-xl);
+  width: 56px;
+  height: 56px;
+  font-size: var(--t-lg);
 }
 
 .tone0 {
@@ -162,7 +162,7 @@
   border-color: var(--c-brand);
   background: var(--c-brand-soft);
   color: var(--c-brand-strong);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tileMore {
@@ -190,7 +190,7 @@
   margin: 0;
   color: var(--c-ink);
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .optional .input,
@@ -275,7 +275,7 @@
 
 .inviteTitle {
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -303,7 +303,7 @@
   background: var(--c-brand);
   color: var(--c-on-brand);
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
   transition:
     transform var(--dur-feedback) var(--ease-out),
     background var(--dur-feedback) var(--ease-out);

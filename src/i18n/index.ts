@@ -51,11 +51,12 @@ const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
   // A missed dose. The machine gave the English word in Bengali letters (bn),
   // a word that can read as "stopped" (mr), "forgot" (od) and slang (ta);
   // "not taken" is plainer and cannot be read as "stop taking it".
-  "bn-IN": { missed: "নেওয়া হয়নি" },
+  "bn-IN": { missed: "নেওয়া হয়নি", dayOf: "{name}-এর দিন" },
   "mr-IN": { missed: "घेतली नाही" },
-  "ta-IN": { missed: "எடுக்கவில்லை" },
+  // dayOf: the machine kept the English "’s"; the possessive as on the history row ("{name}-இன்").
+  "ta-IN": { missed: "எடுக்கவில்லை", dayOf: "{name}-இன் நாள்" },
   "te-IN": { missed: "వేసుకోలేదు" },
-  "od-IN": { missed: "ନିଆଯାଇନି" },
+  "od-IN": { missed: "ନିଆଯାଇନି", dayOf: "{name}ଙ୍କ ଦିନ" },
 };
 
 type LocaleFile = { strings: Partial<Record<string, string>> };

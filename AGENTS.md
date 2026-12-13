@@ -14,15 +14,15 @@ No API key, account or typing is needed (sample mode).
 - Fastest way in: http://localhost:3000/app?sample=1 opens the app with a
   made-up family and Lakshmi's saved visits, no clicks. Or press "Try with a sample
   family" on the front page.
-- Flow: Home, then Speak (a recorded doctor plays; press Done to skip), then
-  "Use the sample prescription", then "Is this right?" (read-back), then
-  "Yes, correct", then the Medicines, Visits and Doctor card tabs. The README's
+- Flow: Home, then Record a visit (a recorded doctor plays; press Done to skip), then
+  "Use the sample prescription", then "Check Lakshmi’s visit" (read-back), then
+  "Yes, save visit", then the Medicines, Records and Doctor card tabs. The README's
   "For evaluators" section lists what each screen should show.
 - One phone, one language: every screen follows the language chosen at
   set-up (English for the sample family), for every person on the phone. The
   screens the doctor holds (recording, photo, processing) and the Doctor card
   are always English. In other languages every control's accessible name also
-  carries its English, e.g. "हाँ, सही (Yes, correct)", so search for the
+  carries its English, e.g. "हाँ, विजिट सेव करें (Yes, save visit)", so search for the
   English word.
 - Live speech, photo reading, voice correction and medicine-name matching need
   a Sarvam key in `.env`; without one those steps use bundled recordings.

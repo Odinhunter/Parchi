@@ -25,7 +25,7 @@ export function SummaryView({
   speaking,
   onHearAgain,
   onPlayRecording,
-  onToday,
+  onDoctorCard,
   onHome,
   onCheck,
 }: {
@@ -38,7 +38,8 @@ export function SummaryView({
   /** Read the plan aloud again, in the person's language. */
   onHearAgain: () => void;
   onPlayRecording: (() => void) | null;
-  onToday: () => void;
+  /** After saving: the Doctor card, for another check while still at the clinic. */
+  onDoctorCard: () => void;
   onHome: () => void;
   /** Opens the check sheet for an unclear medicine name. */
   onCheck: (medicineId: string) => void;
@@ -64,7 +65,7 @@ export function SummaryView({
   const hear = (
     <button type="button" className={speaking ? styles.hearBtnOn : styles.hearBtn} onClick={onHearAgain} aria-busy={speaking}>
       <Icon name="speaker" size={22} />
-      {t(lang, "hearAgain")}
+      {t(lang, "hearSummary")}
     </button>
   );
 
@@ -98,12 +99,12 @@ export function SummaryView({
           )}
         </div>
         <div className={styles.footer}>
-          <button type="button" className={styles.primaryBtn} onClick={onToday}>
-            <Icon name="pill" />
-            <L lang={lang} k="todayMedicines" />
+          <button type="button" className={styles.primaryBtn} onClick={onDoctorCard}>
+            <Icon name="card" />
+            <L lang={lang} k="showDoctorCard" />
           </button>
           <button type="button" className={styles.ghostBtn} onClick={onHome}>
-            <L lang={lang} k="home" />
+            <L lang={lang} k="backHome" />
           </button>
         </div>
       </>

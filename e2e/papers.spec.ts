@@ -5,7 +5,7 @@ test("Ramesh's checked lab report is on the doctor card, with its original", asy
   const done = watchForErrors(page);
   await page.goto("/app?sample=1");
   await page.getByRole("radio", { name: /Ramesh/ }).click();
-  await page.getByRole("button", { name: "Doctor card" }).click();
+  await page.getByRole("button", { name: "Doctor card", exact: true }).click();
   await expect(page.getByRole("heading", { name: "From reports" })).toBeVisible();
   await expect(page.getByText("HbA1c: 7.8 %")).toBeVisible();
   await expect(page.getByText("high for printed range").first()).toBeVisible();
@@ -42,7 +42,7 @@ test("a photo is saved on the phone at once, kept after a reload, refused twice,
 
   // The doctor card says a paper is waiting for the family to check.
   await page.reload();
-  await page.getByRole("button", { name: "Doctor card" }).click();
+  await page.getByRole("button", { name: "Doctor card", exact: true }).click();
   await expect(page.getByText("1 more paper not yet checked by the family")).toBeVisible();
 
   // Kept after the reload; delete asks once more.

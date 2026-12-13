@@ -27,7 +27,7 @@
   padding: var(--s-3);
   border-radius: var(--r-lg);
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
   cursor: pointer;
   touch-action: manipulation;
@@ -135,7 +135,7 @@
 .rowTitle {
   color: var(--c-ink);
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -228,7 +228,7 @@
   margin: 0;
   color: var(--c-brand-strong);
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .nameOk,
@@ -253,7 +253,7 @@
 }
 
 .nameLine {
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -300,7 +300,7 @@
   border-color: var(--c-brand);
   background: var(--c-brand-soft);
   color: var(--c-brand-strong);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .kind:active,
@@ -342,7 +342,7 @@
 .foundTitle {
   margin: 0;
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .where,
@@ -358,7 +358,7 @@
 }
 
 .lineLabel {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tests {
@@ -388,7 +388,7 @@
 
 .testValue {
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
 }
 
@@ -497,7 +497,7 @@
   background: rgb(255 255 255 / 0.14);
   color: #fff;
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
   touch-action: manipulation;
 }
 

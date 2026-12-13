@@ -7,7 +7,7 @@
 }
 
 html {
-  font-size: 18px;
+  font-size: 16px;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -40,6 +40,7 @@ h1,
 h2,
 h3 {
   line-height: var(--lh-tight);
+  letter-spacing: var(--track-tight);
   text-wrap: balance;
 }
 

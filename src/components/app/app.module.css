@@ -85,7 +85,7 @@
   margin: 0;
   overflow: hidden;
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -106,7 +106,7 @@
 .topLargeTitle {
   margin: 0;
   font-size: var(--t-xl);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
@@ -140,7 +140,7 @@
   grid-template-columns: repeat(4, 1fr);
   padding: var(--s-1) var(--s-2) calc(var(--s-1) + max(env(safe-area-inset-bottom, 0px), var(--frame-bottom, 0px)));
   border-top: 1px solid var(--c-line);
-  background: rgb(255 255 255 / 0.96);
+  background: #ffffff;
 }
 
 .tab,
@@ -154,8 +154,12 @@
   padding: var(--s-1) 0;
   border: 0;
   background: transparent;
-  color: var(--c-ink-3);
+  color: #536771;
   transition: color var(--dur-2) var(--ease-out);
+}
+
+.tabOn .tabLabel {
+  font-weight: 700;
 }
 
 .tab svg,
@@ -167,8 +171,17 @@
   color: var(--c-brand);
 }
 
-.tabOn svg {
-  transform: translateY(-1px) scale(1.06);
+/* The icon sits in a pill: pale teal behind the current tab. */
+.tabIcon {
+  display: inline-grid;
+  place-items: center;
+  padding: 4px 14px;
+  border-radius: 20px;
+  transition: background var(--dur-state) var(--ease-out);
+}
+
+.tabOn .tabIcon {
+  background: var(--c-brand-soft);
 }
 
 .tab:active svg {
@@ -177,7 +190,7 @@
 
 .tabLabel {
   font-size: var(--t-xs);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   text-align: center;
 }
@@ -197,7 +210,7 @@
 
 .nativeBig {
   font-size: var(--t-lg);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   text-wrap: balance;
 }
@@ -260,7 +273,7 @@
   text-wrap: balance;
   margin: 0;
   font-size: var(--t-lg);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
 }
 
@@ -270,7 +283,7 @@
   justify-content: space-between;
   margin: 0;
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sectionLabel {
@@ -323,7 +336,7 @@
 
 .metaStrong {
   color: var(--c-ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dotSolid,
@@ -378,7 +391,7 @@
   padding: var(--s-2) var(--s-5);
   border-radius: var(--r-md);
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
   transition:
     transform var(--dur-1) var(--ease-out),
@@ -522,7 +535,7 @@
 .historyName {
   flex: 1 1 auto;
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .nextCard {
@@ -660,9 +673,12 @@
 }
 
 .micLabel {
-  font-size: var(--t-xl);
-  font-weight: 700;
-  line-height: 1.1;
+  max-width: 136px;
+  font-size: var(--t-lg);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: var(--track-tight);
+  text-align: center;
 }
 
 .samplePill {
@@ -671,10 +687,12 @@
   margin: 0;
   padding: 2px var(--s-3);
   border-radius: var(--r-pill);
-  background: var(--c-surface);
-  color: var(--c-ink-2);
-  font-size: var(--t-xs);
+  border-radius: 7px;
+  background: #eaf2f0;
+  color: #41625f;
+  font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.2px;
 }
 
 .nextFlag,
@@ -686,7 +704,7 @@
 .micHelp {
   margin: 0;
   color: var(--c-ink);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -821,7 +839,7 @@
 .timer {
   margin: 0;
   font-size: var(--t-2xl);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
 }
@@ -880,7 +898,7 @@
   max-width: 26ch;
   margin: 0;
   font-size: var(--t-lg);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .centerText {
@@ -1024,7 +1042,7 @@
   background: var(--c-brand-soft);
   color: var(--c-brand-strong);
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
   touch-action: manipulation;
   transition: transform var(--dur-1) var(--ease-out), background var(--dur-2) var(--ease-out);
 }
@@ -1082,7 +1100,7 @@
   border-radius: var(--r-pill);
   background: transparent;
   color: var(--c-brand-soft);
-  font-weight: 700;
+  font-weight: 600;
   touch-action: manipulation;
 }
 
@@ -1186,7 +1204,7 @@
 }
 
 .doubtAsk {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .doubtWarn {
@@ -1215,7 +1233,7 @@
   background: var(--c-bg);
   color: var(--c-brand-strong);
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
   touch-action: manipulation;
   transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
 }
@@ -1264,7 +1282,7 @@
 .doseRowName,
 .dcMedName {
   font-size: var(--t-med);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.25;
   overflow-wrap: break-word;
@@ -1381,7 +1399,7 @@
   margin: 0;
   color: var(--c-ink);
   font-size: var(--t-xl);
-  font-weight: 700;
+  font-weight: 600;
   text-wrap: balance;
 }
 
@@ -1576,7 +1594,7 @@
   margin: 0 0 var(--s-4);
   color: var(--t-ink, var(--c-ink-2));
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* One group per part of the day: a coloured heading, then that part's medicines. */
@@ -1593,7 +1611,7 @@
   margin: 0 0 var(--s-3);
   color: var(--t-ink);
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .slotName {
@@ -1613,7 +1631,7 @@
   gap: 4px;
   color: var(--c-ok);
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .slotList {
@@ -1647,7 +1665,7 @@
   gap: var(--s-2);
   margin: 0 0 var(--s-2);
   font-size: var(--t-med-lead);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.1;
 }
@@ -1699,7 +1717,7 @@
 /* More than three hours late and not taken: said plainly, not in alarm colours. Taken still works. */
 .doseRowLate {
   color: var(--c-ink-2);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* The dose due now, emphasised where it sits in the day. */
@@ -1719,7 +1737,7 @@
 .doseRowNext {
   color: var(--t-ink, var(--c-brand-strong));
   font-size: var(--t-xs);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .takeBtnNow {
@@ -1731,7 +1749,7 @@
   background: var(--c-brand);
   color: var(--c-on-brand);
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
   touch-action: manipulation;
   transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
 }
@@ -1747,7 +1765,7 @@
   gap: var(--s-2);
   margin: 0;
   color: var(--c-ok);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .doseRowTaken .doseRowName {
@@ -1776,7 +1794,7 @@
   background: var(--c-bg);
   color: var(--c-brand-strong);
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
   transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
 }
 
@@ -1899,7 +1917,7 @@
 
 .listTitle,
 .listTitleBrand {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .listTitleBrand {
@@ -1971,7 +1989,7 @@
   margin: var(--s-4) 0 var(--s-2);
   padding: var(--s-5);
   border-radius: var(--r-lg);
-  background: var(--c-ink);
+  background: #103f46;
   color: #ffffff;
 }
 
@@ -1982,7 +2000,7 @@
 .dcName {
   margin: 0;
   font-size: var(--t-xl);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
   overflow-wrap: break-word;
   hyphens: auto;
@@ -1990,7 +2008,7 @@
 
 .dcFacts {
   margin: var(--s-1) 0 0;
-  color: #cbd5e1;
+  color: #d3e9e7;
   font-size: var(--t-sm);
 }
 
@@ -2003,7 +2021,7 @@
   background: transparent;
   color: #ffffff;
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dcEdit:active {
@@ -2017,7 +2035,7 @@
 .dcAllergyQuiet {
   margin: var(--s-3) 0 0;
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dcAllergy {
@@ -2029,7 +2047,7 @@
 }
 
 .dcAllergyQuiet {
-  color: #cbd5e1;
+  color: #d3e9e7;
 }
 
 /* A group inside "Patient says": Long-term illnesses, Regular medicines... */
@@ -2043,7 +2061,7 @@
   margin: 0 0 var(--s-2);
   color: var(--c-warn-ink);
   font-size: var(--t-xs);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
@@ -2077,7 +2095,7 @@
   margin: 0 0 var(--s-3);
   color: var(--c-ink);
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dcPatient .dcTitle {
@@ -2111,7 +2129,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dcMedDetail {
@@ -2127,7 +2145,7 @@
   background: var(--c-warn-soft);
   color: var(--c-warn-ink);
   font-size: var(--t-xs);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dcOk {
@@ -2136,7 +2154,7 @@
   background: var(--c-ok-soft);
   color: var(--c-ok);
   font-size: var(--t-xs);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dcMuted {
@@ -2160,7 +2178,7 @@
 .dcNoteDate,
 .dcVisitDate {
   color: var(--c-ink-3);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dcVisitHead {
@@ -2195,7 +2213,7 @@
   border-radius: var(--r-pill);
   background: var(--c-bg);
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dcFoot {
@@ -2296,7 +2314,7 @@
 
 .discardQ {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .discardActions {
@@ -2369,7 +2387,8 @@
   z-index: 50;
   display: flex;
   align-items: flex-end;
-  background: rgb(15 23 42 / 0.45);
+  background: rgb(9 36 43 / 0.42);
+  backdrop-filter: blur(3px);
   animation: sheet-scrim-in var(--dur-2) var(--ease-out);
 }
 
@@ -2396,7 +2415,7 @@
 .sheetTitle {
   margin: 0;
   font-size: var(--t-xl);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
 }
 
@@ -2407,7 +2426,7 @@
   gap: var(--s-2);
   margin: 0;
   font-size: var(--t-med);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sheetText,
@@ -2469,12 +2488,6 @@
   display: none;
 }
 
-/* "For Lakshmi" above "Hand the phone to the doctor": the person follows the selection. */
-.micHelp .micFor {
-  display: block;
-  color: var(--c-brand-strong);
-  font-size: var(--t-lg);
-}
 
 /* Read-back and saved screen: how many names are still to check, in amber, next to the answer. */
 .openCheck {
@@ -2501,7 +2514,241 @@ button.openCheck {
   touch-action: manipulation;
 }
 
-/* "Who is this visit for?" sits right under the greeting, not a full block below it. */
-.whoFor {
-  margin-top: calc(-1 * var(--s-5));
+
+/* ---------- Home, after the design review ---------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--c-ink);
+  font-size: 1.5625rem;
+  font-weight: 750;
+  letter-spacing: -1.2px;
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px 11px 11px 3px;
+  background: var(--c-brand);
+  color: #ffffff;
+}
+
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: calc(-1 * var(--s-3));
+}
+
+.dayTitle {
+  margin: 0;
+  font-size: var(--t-xl);
+  font-weight: 700;
+  letter-spacing: -0.95px;
+}
+
+.dayDate {
+  flex: 0 0 auto;
+  color: var(--c-ink-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.homeCare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+/* The next medicine: a night-teal card with a quiet scene at the right. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 19px 20px 18px;
+  border-radius: 23px;
+  background: linear-gradient(115deg, #063e47, #096467 72%, #107777);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -12px #104d53a3;
+}
+
+.heroScene {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: auto;
+  height: 100%;
+}
+
+.heroEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #b6ede5;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.heroName {
+  margin: var(--s-2) 0 3px;
+  font-size: var(--t-med-lead);
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.heroTime {
+  margin: 0;
+  color: #e2f5f1;
+  font-variant-numeric: tabular-nums;
+}
+
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.heroTake,
+.heroListen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  font-weight: 600;
+  transition: transform var(--dur-feedback) var(--ease-out);
+}
+
+.heroTake {
+  padding: 0 17px;
+  border: 0;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #075950;
+}
+
+.heroListen {
+  width: 46px;
+  border: 1px solid #ffffff75;
+  border-radius: 50%;
+  background: #ffffff19;
+  color: #ffffff;
+}
+
+.heroTake:active,
+.heroListen:active,
+.warnRow:active,
+.actionRow:active {
+  transform: scale(0.975);
+}
+
+/* Amber means one thing: a medicine name to check. */
+.warnRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--c-warn-soft);
+  color: var(--c-warn);
+  font-weight: 600;
+  text-align: left;
+  transition: transform var(--dur-feedback) var(--ease-out);
+}
+
+.warnRowText {
+  flex: 1 1 auto;
+}
+
+.homeActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.homeActions:empty {
+  display: none;
+}
+
+.actionRow {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 70px;
+  padding: 15px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  text-align: left;
+  box-shadow: var(--shadow-1);
+  transition: transform var(--dur-feedback) var(--ease-out), background var(--dur-state) var(--ease-out);
+}
+
+.actionGlyphBlue,
+.actionGlyphPurple {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+
+.actionGlyphBlue {
+  background: #eaf0fd;
+  color: #435d9e;
+}
+
+.actionGlyphPurple {
+  background: #efebfb;
+  color: #6c54a1;
+}
+
+.actionText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.actionTitle {
+  font-size: var(--t-md);
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.actionSub {
+  margin-top: 4px;
+  color: var(--c-ink-2);
+  font-size: 0.875rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .actionRow:hover {
+    background: #ecf5f3;
+  }
+}
+
+.stageNote {
+  margin: 0;
+  color: var(--c-stage-ink-2);
+  font-size: var(--t-xs);
+  text-align: center;
+}
+
+/* Longer labels in other scripts: one step smaller, so they stay inside the circle. */
+.micLabel:not(:lang(en)) {
+  font-size: var(--t-sm);
 }

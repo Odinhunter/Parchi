@@ -124,9 +124,9 @@ export function TodayView({
                               type="button"
                               className={isNow ? styles.takeBtnNow : styles.takeBtn}
                               onClick={() => onTaken(d)}
-                              aria-label={`${both(lang, "taken")}: ${d.medicine.name}`}
+                              aria-label={`${both(lang, "markTaken")}: ${d.medicine.name}`}
                             >
-                              {t(lang, "taken")}
+                              {t(lang, "markTaken")}
                             </button>
                           )}
                         </li>

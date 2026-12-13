@@ -23,7 +23,7 @@ Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon.
 
 | Home | Read-back to confirm | Medicines by time of day |
 |---|---|---|
-| ![Home: family switcher, next dose and the Speak button](docs/screenshots/home.webp) | ![Is this right? The consultation summary read back in Hindi, with a please-check flag](docs/screenshots/readback.webp) | ![Medicines: today's doses grouped into morning and night](docs/screenshots/medicines.webp) |
+| ![Home: family switcher, next dose and the Record a visit button](docs/screenshots/home.webp) | ![Is this right? The consultation summary read back in Hindi, with a please-check flag](docs/screenshots/readback.webp) | ![Medicines: today's doses grouped into morning and night](docs/screenshots/medicines.webp) |
 
 ## For evaluators (people and AI agents)
 
@@ -45,12 +45,12 @@ Then open one of these:
 
 The whole flow, in order, with what you should see:
 
-1. **Home** shows "Hello, Lakshmi", the family row, the next dose and a large **Speak** button. The sample phone is set up in English, so every screen is English. To see it all in Hindi (or any of the eight languages), open http://localhost:3000/start, tap हिन्दी, then **Try with a sample family**.
-2. Press **Speak**. The button flies into the dark recording screen. Without a key, a recorded doctor speaks Hindi mixed with English. The doctor holds the phone here, so these screens are in English: press **Done** to skip ahead.
-3. Press **Use the sample prescription**. The app "reads" it and shows **Is this right?**: problem, medicines and next step, read aloud. The doctor spoke Hindi mixed with English; the summary comes out in the phone's language. Metformin is marked "Please check" because it is illegible on the photo; nothing is filled in that was not said. The x beside a medicine removes it (with Undo); nothing is saved until "yes".
-4. Press **Yes, correct**. A short saved moment ("Saved for Lakshmi") with **Hear it again**. The visit is saved on this browser only.
+1. **Home** shows the family row, "Lakshmi’s day", the next medicine, a "Check 1 medicine name" row and a large **Record a visit** button. The sample phone is set up in English, so every screen is English. To see it all in Hindi (or any of the eight languages), open http://localhost:3000/start, tap हिन्दी, then **Try with a sample family**.
+2. Press **Record a visit**. The button flies into the dark recording screen. Without a key, a recorded doctor speaks Hindi mixed with English. The doctor holds the phone here, so these screens are in English: press **Done** to skip ahead.
+3. Press **Use the sample prescription**. The app "reads" it and shows **Check Lakshmi’s visit**: problem, medicines and next step, read aloud. The doctor spoke Hindi mixed with English; the summary comes out in the phone's language. Metformin is marked "Please check" because it is illegible on the photo; nothing is filled in that was not said. The x beside a medicine removes it (with Undo); nothing is saved until "yes".
+4. Press **Yes, save visit**. A short saved moment ("Saved for Lakshmi") with **Hear the summary**, the name still to check, and **Show doctor card**. The visit is saved on this browser only.
 5. **Medicines** tab: Lakshmi's doses for today, grouped by time of day (gold sun for morning, indigo moon for night); the dose due now is highlighted in place. Press Taken on one; reload the page and it stays taken. The chip at the top right ("Lakshmi") switches to another family member.
-6. **Visits** tab: her saved visits; open one to hear it again, see the photo or play the recording. **Doctor card** tab: the one-screen summary a later doctor reads, always in English: what she takes now, with the unclear name flagged, and her two earlier visits (an acidity course, and a throat infection where her blood pressure was first noted as a little high).
+6. **Records** tab: her saved visits; open one to hear it again, see the photo or play the recording. **Doctor card** tab: the one-screen summary a later doctor reads, always in English: what she takes now, with the unclear name flagged, and her two earlier visits (an acidity course, and a throat infection where her blood pressure was first noted as a little high).
    Tap **Please check** (on Medicines or on the visit) to compare the name with the prescription photo. "Yes, it matches the paper" turns it into "Checked" (Undo is in the same place). The doctor card still says the name was unclear and adds that the family checked the paper.
 7. Settings (gear on Home): **Move to another phone** downloads every visit as a PDF that any doctor can read and that Parchi on another phone can import (also offered on the first set-up screen). Recordings and photos stay on the old phone.
 8. Settings also has family members, screen language, remove the sample family.
@@ -81,7 +81,7 @@ Open http://localhost:3000. No API key is needed.
 1. On the front page, press **Try with a sample family**. This opens the app
    with a made-up family (Lakshmi, her father-in-law Ramesh, her grandson
    Aarav) and Lakshmi's saved visits, all in English (one phone, one language).
-2. Press **Speak**. Without a key, a recorded sample consultation plays (a
+2. Press **Record a visit**. Without a key, a recorded sample consultation plays (a
    doctor speaking Hindi mixed with English).
 3. Use the sample prescription photo. The app reads the summary back in Hindi.
    One medicine name is marked "please check" because it is illegible on the

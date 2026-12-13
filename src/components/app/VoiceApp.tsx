@@ -658,6 +658,12 @@ export default function VoiceApp() {
   const onBack =
     backTo === null ? null : discardable ? () => setAskDiscard(true) : backTo === "home" ? goHome : () => go(backTo, "pop");
 
+  const hearDose = (dose: Dose) => {
+    player.unlock();
+    // Live: the whole instruction. The keyless demo has recordings of the short reminder only.
+    void say(live ? medicineSentence(dose.medicine, uiLang) : reminderText(dose.medicine, uiLang), uiLang);
+  };
+
   let content: React.ReactNode = null;
   let title: string | null = null;
   switch (view.name) {
@@ -682,9 +688,11 @@ export default function VoiceApp() {
           onAdd={() => go({ name: "person", personId: null, from: "home" })}
           onMic={onMic}
           onSample={onSample}
-          onToday={() => go({ name: "today" }, "fade")}
           onTaken={onTaken}
           undoTaken={undoTaken}
+          onHear={hearDose}
+          onCheck={(visitId, medicineId) => setChecking({ visitId, medicineId })}
+          onDoctorCard={() => go({ name: "doctor" }, "fade")}
           onSettings={() => go({ name: "settings" })}
           history={activePerson ? progress(data.backgrounds.find((b) => b.personId === activePerson.id) ?? null) : null}
           onHistory={() => activePerson && go({ name: "background", personId: activePerson.id, from: "home" })}
@@ -820,7 +828,7 @@ export default function VoiceApp() {
           speaking={speaking}
           onHearAgain={() => void say(readbackText(visit.plan, uiLang), uiLang)}
           onPlayRecording={visit.audio || visit.audioUrl ? () => playVisitRecording(visit) : null}
-          onToday={() => go({ name: "today" }, "fade")}
+          onDoctorCard={() => go({ name: "doctor" }, "fade")}
           onHome={goHome}
           onCheck={(medicineId) => setChecking({ visitId: visit.id, medicineId })}
         />
@@ -828,7 +836,7 @@ export default function VoiceApp() {
       break;
     }
     case "history":
-      title = t(screenLang, "tab.visits");
+      title = t(screenLang, "tab.records");
       content = (
         <HistoryView
           lang={screenLang}
@@ -1007,11 +1015,7 @@ export default function VoiceApp() {
           taken={taken}
           meals={settings.meals}
           now={now}
-          onHear={(dose) => {
-            player.unlock();
-            // Live: the whole instruction. The keyless demo has recordings of the short reminder only.
-            void say(live ? medicineSentence(dose.medicine, uiLang) : reminderText(dose.medicine, uiLang), uiLang);
-          }}
+          onHear={hearDose}
           onTaken={onTaken}
           undoTaken={undoTaken}
           isJustTaken={data.isJustTaken}

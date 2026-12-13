@@ -88,6 +88,7 @@ function Stage({
   live,
   maxSec,
   instruction,
+  note,
   onDone,
 }: {
   lang: LanguageCode;
@@ -98,6 +99,8 @@ function Stage({
   live: boolean;
   maxSec: number | null;
   instruction: StringKey;
+  /** A small line under the instruction (the sample: the mic stays off). */
+  note?: StringKey;
   onDone: () => void;
 }) {
   return (
@@ -117,6 +120,7 @@ function Stage({
         <p className={styles.instruction} lang={htmlLang(lang)}>
           {t(lang, instruction)}
         </p>
+        {note && <p className={styles.stageNote}>{t(lang, note)}</p>}
       </div>
       <div className={styles.footer}>
         <button type="button" className={styles.doneBtn} onClick={onDone}>
@@ -169,11 +173,12 @@ export function SampleListeningView({ lang, person, onSkip }: { lang: LanguageCo
     <Stage
       lang={lang}
       person={person}
-      heading="playingSample"
+      heading="handToDoctor"
       meter={meter}
       live={false}
       maxSec={null}
       instruction="listeningSteps"
+      note="sampleMicOff"
       onDone={onSkip}
     />
   );
