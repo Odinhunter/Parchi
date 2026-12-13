@@ -8,7 +8,9 @@ import { describe, expect, it } from "vitest";
 import { emptyBackground, type BackgroundItem, type ConditionItem } from "@/lib/background/schema";
 import { CONDITIONS, findCodes } from "@/lib/background/lexicon";
 import { RawTurn, verifyTurn } from "@/lib/background/verify";
+import { applyReviewChange, namesItem, verifyReview, type RawReview, type ReviewListItem } from "@/lib/background/review";
 import {
+  applyReview,
   asksHabits,
   asksPregnancy,
   defaultAnswerer,
@@ -247,12 +249,14 @@ describe("interview machine", () => {
     expect(back.pending.medicines).toHaveLength(1);
   });
 
-  it("goes through every topic to done, and quick ones save", () => {
+  it("goes through every topic to the review, then done, and quick ones save", () => {
     let s = start();
     for (let i = 0; i < 5; i++) s = reduce(s, { type: "bare", answer: "no", via: "tap", at: NOW });
     expect(s.phase.name).toBe("quick");
     s = reduce(s, { type: "quick", patch: { bloodGroup: "B+" } });
     s = reduce(s, { type: "quickDone", at: NOW });
+    expect(s.phase.name).toBe("review");
+    s = reduce(s, { type: "finish" });
     expect(s.phase.name).toBe("done");
     expect(s.bg.quick.bloodGroup).toBe("B+");
     expect(progress(s.bg)).toEqual({ done: 6, total: 6 });
@@ -262,7 +266,7 @@ describe("interview machine", () => {
     let s = start("conditions");
     s = reduce(s, { type: "items", items: [condition("diabetes", "Diabetes", { since: { year: 2012, approx: false, childhood: false, words: null }, treatment: ["tablets"] })], at: NOW });
     s = reduce(s, { type: "confirm", at: NOW });
-    expect(s.phase.name).toBe("done");
+    expect(s.phase.name).toBe("review");
     let again = startInterview({ bg: s.bg, answerer: { by: "self", name: null }, only: "conditions" });
     expect(again.pending.conditions).toHaveLength(1);
     again = reduce(again, { type: "skipTopic", at: NOW });
@@ -391,5 +395,81 @@ describe("spoken end of a list", () => {
   });
   it("still reads 'bas BP hai' as an answer", () => {
     expect(bareAnswer("bas BP hai")).toBeNull();
+  });
+});
+
+describe("review at the end", () => {
+  const noQuick: RawReview["quick"] = { blood_group: null, blood_group_quote: null };
+  const raw = (over: Partial<RawReview>): RawReview => ({ intent: "change", remove: [], update: [], add: [], quick: noQuick, ...over });
+  const list: ReviewListItem[] = [
+    { id: "bp", topic: "conditions", labelEn: "High blood pressure", labelLocal: null, code: "hypertension" },
+    { id: "dm", topic: "conditions", labelEn: "Diabetes", labelLocal: null, code: "diabetes" },
+    { id: "telma", topic: "medicines", labelEn: "Telma 40", labelLocal: null, code: null },
+  ];
+  const input = (transcript: string) => ({ transcript, list, now: NOW, source: { ...self, via: "voice" as const }, newId: () => "new" });
+
+  it("removes only listed items the words name", () => {
+    const v = verifyReview(raw({ remove: [{ id: "bp", quote: "BP nahi hai" }, { id: "dm", quote: "BP nahi hai" }, { id: "ghost", quote: "BP nahi hai" }] }), input("BP nahi hai"));
+    expect(v.remove).toEqual(["bp"]);
+    expect(v.dropped).toBe(2);
+    expect(namesItem("remove Telma 40", list[2])).toBe(true);
+    expect(namesItem("Telma nahi leta", list[2])).toBe(true);
+    const hindi = verifyReview(raw({ remove: [{ id: "telma", quote: "टेलमा नहीं लेता" }] }), input("टेलमा नहीं लेता"));
+    expect(hindi.remove).toEqual(["telma"]);
+    // A sentence in English letters must name the medicine itself.
+    const wrong = verifyReview(raw({ remove: [{ id: "telma", quote: "I don't take Glycomet." }] }), input("I don't take Glycomet."));
+    expect(wrong.remove).toEqual([]);
+    expect(namesItem("Tel nahi", list[2])).toBe(false);
+    expect(namesItem("blood test hua tha", list[0])).toBe(false);
+  });
+
+  it("reads a corrected year and treatment from the words, not the AI", () => {
+    const v = verifyReview(
+      raw({ update: [{ id: "dm", quote: "sugar 2010 se hai", detail_quote: "sugar 2010 se hai, insulin leta hoon" }] }),
+      input("sugar 2010 se hai, insulin leta hoon"),
+    );
+    expect(v.update).toEqual([{ id: "dm", since: expect.objectContaining({ year: 2010 }), treatment: ["insulin"] }]);
+    expect(v.intent).toBe("change");
+  });
+
+  it("drops quotes that were not said, and keeps a backed blood group", () => {
+    const v = verifyReview(
+      raw({ update: [{ id: "dm", quote: "sugar 2005 se", detail_quote: "2005 se" }], quick: { ...noQuick, blood_group: "B+", blood_group_quote: "B positive" } }),
+      input("mera blood group B positive hai"),
+    );
+    expect(v.update).toEqual([]);
+    expect(v.quick).toEqual({ bloodGroup: "B+" });
+  });
+
+  it("adds new things only when the words back them", () => {
+    const v = verifyReview(
+      raw({ add: [{ topic: "conditions", label_en: "High blood pressure", quote: "BP bhi hai 2015 se", detail_quote: "2015 se" }, { topic: "conditions", label_en: "Asthma", quote: "asthma hai", detail_quote: null }] }),
+      input("BP bhi hai 2015 se"),
+    );
+    expect(v.add).toHaveLength(1);
+    expect(v.add[0]).toMatchObject({ code: "hypertension", since: { year: 2015 } });
+  });
+
+  it("an emptied topic says not known, never none", () => {
+    const bg = { ...emptyBackground("p1", NOW), topics: { conditions: { status: "answered" as const, at: NOW } }, items: [condition("diabetes", "Diabetes")] };
+    const after = applyReview(bg, applyReviewChange(bg.items, { remove: [bg.items[0].id], update: [], add: [] }), bg.quick, self, NOW);
+    expect(after.items).toEqual([]);
+    expect(after.topics.conditions?.status).toBe("unknown");
+  });
+
+  it("asks a topic again from the review and comes back to it", () => {
+    let s = startInterview({ bg: emptyBackground("p1", NOW), answerer: { by: "self", name: null }, only: null });
+    for (let i = 0; i < 5; i++) s = reduce(s, { type: "bare", answer: "no", via: "tap", at: NOW });
+    s = reduce(s, { type: "quickDone", at: NOW });
+    expect(s.phase.name).toBe("review");
+    s = reduce(s, { type: "reopen", topic: "allergies" });
+    expect(s.phase).toMatchObject({ name: "ask", topic: "allergies", step: { kind: "gate" } });
+    s = reduce(s, { type: "bare", answer: "no", via: "tap", at: NOW });
+    expect(s.phase.name).toBe("review");
+    s = reduce(s, { type: "reviewChange", items: [condition("thyroid", "Thyroid")], quick: {}, source: self, at: NOW });
+    expect(s.bg.topics.conditions?.status).toBe("answered");
+    s = reduce(s, { type: "reviewUndo" });
+    expect(s.bg.items).toEqual([]);
+    expect(s.bg.topics.conditions?.status).toBe("none");
   });
 });

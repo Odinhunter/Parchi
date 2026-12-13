@@ -345,65 +345,315 @@
   color: var(--c-brand-strong);
 }
 
-/* The mic: a teal orb whose rings follow the voice level (--level, 0 to 1, set from the meter). */
-.orb {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 96px;
-  height: 96px;
-  border: 0;
-  border-radius: 50%;
+/*
+ * The question screen: the question at the top, and the voice control taking
+ * the rest of the screen, so there is no empty gap between them.
+ */
+.shellAsk .scroll {
+  flex: 0 1 auto;
+}
+
+.shellAsk .footer {
+  flex: 1 0 auto;
+  justify-content: flex-start;
+  border-top: 0;
+}
+
+/* The voice control sits right under the question; the quiet links keep to the bottom. */
+.shellAsk .speak {
+  padding-top: var(--s-6);
+}
+
+.shellAsk .actions {
+  margin-top: auto;
+}
+
+/* The voice control: bars that follow the voice, the Speak button, one line of what to do. */
+.speak {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  padding-block: var(--s-3);
+}
+
+.waves {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 300px;
+  height: 120px;
+}
+
+/* Each bar's own reach, so the row reads as a voice rather than a block. */
+.vbar {
+  --reach: 0.55;
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  max-width: 5px;
+  height: 100%;
+  /* At rest the bars keep a low, uneven shape, so the row reads as a voice and not a divider. */
+  transform: scaleY(calc(0.06 + var(--reach) * 0.14));
+  transition:
+    transform 110ms linear,
+    opacity var(--dur-state) var(--ease-out);
+  opacity: 0.3;
+}
+
+.vbar:nth-child(3n + 1) {
+  --reach: 0.8;
+}
+
+.vbar:nth-child(4n + 2) {
+  --reach: 1;
+}
+
+.vbar:nth-child(5n) {
+  --reach: 0.4;
+}
+
+.vbar:nth-child(7n + 3) {
+  --reach: 0.9;
+}
+
+.vbarInner {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-pill);
   background: var(--c-brand);
-  color: var(--c-on-brand);
-  box-shadow: var(--shadow-1);
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: transform var(--dur-feedback) var(--ease-out);
 }
 
-.orb:active {
-  transform: scale(0.96);
-}
-
-.rings {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  box-shadow: 0 0 0 calc(var(--level, 0) * 18px) rgb(6 109 105 / 0.18);
-  opacity: 0;
-  transition: box-shadow 90ms linear;
-  pointer-events: none;
-}
-
-.orbListening .rings {
+.wavesListening .vbar,
+.wavesThinking .vbar {
   opacity: 1;
 }
 
-.orbListening {
-  background: var(--c-brand-strong);
+/* Listening: the bars rise with the voice level on top of a resting height. */
+.wavesListening .vbar {
+  transform: scaleY(calc(0.3 + var(--reach) * 0.15 + var(--level, 0) * var(--reach) * 0.55));
 }
 
-.orbThinking {
-  opacity: 0.75;
+/* And each bar keeps moving, out of step with its neighbours, so recording is visible before the first word. */
+.wavesListening .vbarInner {
+  animation: hx-breathe 760ms var(--ease-in-out) infinite alternate;
 }
 
-.orbThinking .rings {
-  opacity: 1;
-  animation: hx-pulse 1.2s var(--ease-in-out) infinite;
+.vbar:nth-child(2n) .vbarInner {
+  animation-duration: 640ms;
+  animation-delay: -250ms;
 }
 
-@keyframes hx-pulse {
+.vbar:nth-child(3n) .vbarInner {
+  animation-duration: 900ms;
+  animation-delay: -500ms;
+}
+
+.vbar:nth-child(5n + 1) .vbarInner {
+  animation-duration: 560ms;
+  animation-delay: -120ms;
+}
+
+@keyframes hx-breathe {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* While an answer is noted, a soft ripple runs across the bars. */
+.wavesThinking .vbar {
+  transform: scaleY(0.12);
+  animation: hx-ripple 1100ms var(--ease-in-out) infinite;
+}
+
+.wavesThinking .vbar:nth-child(1) {
+  animation-delay: 45ms;
+}
+
+.wavesThinking .vbar:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.wavesThinking .vbar:nth-child(3) {
+  animation-delay: 135ms;
+}
+
+.wavesThinking .vbar:nth-child(4) {
+  animation-delay: 180ms;
+}
+
+.wavesThinking .vbar:nth-child(5) {
+  animation-delay: 225ms;
+}
+
+.wavesThinking .vbar:nth-child(6) {
+  animation-delay: 270ms;
+}
+
+.wavesThinking .vbar:nth-child(7) {
+  animation-delay: 315ms;
+}
+
+.wavesThinking .vbar:nth-child(8) {
+  animation-delay: 360ms;
+}
+
+.wavesThinking .vbar:nth-child(9) {
+  animation-delay: 405ms;
+}
+
+.wavesThinking .vbar:nth-child(10) {
+  animation-delay: 450ms;
+}
+
+.wavesThinking .vbar:nth-child(11) {
+  animation-delay: 495ms;
+}
+
+.wavesThinking .vbar:nth-child(12) {
+  animation-delay: 540ms;
+}
+
+.wavesThinking .vbar:nth-child(13) {
+  animation-delay: 585ms;
+}
+
+.wavesThinking .vbar:nth-child(14) {
+  animation-delay: 630ms;
+}
+
+.wavesThinking .vbar:nth-child(15) {
+  animation-delay: 675ms;
+}
+
+.wavesThinking .vbar:nth-child(16) {
+  animation-delay: 720ms;
+}
+
+.wavesThinking .vbar:nth-child(17) {
+  animation-delay: 765ms;
+}
+
+.wavesThinking .vbar:nth-child(18) {
+  animation-delay: 810ms;
+}
+
+.wavesThinking .vbar:nth-child(19) {
+  animation-delay: 855ms;
+}
+
+.wavesThinking .vbar:nth-child(20) {
+  animation-delay: 900ms;
+}
+
+.wavesThinking .vbar:nth-child(21) {
+  animation-delay: 945ms;
+}
+
+.wavesThinking .vbar:nth-child(22) {
+  animation-delay: 990ms;
+}
+
+.wavesThinking .vbar:nth-child(23) {
+  animation-delay: 1035ms;
+}
+
+@keyframes hx-ripple {
   50% {
-    box-shadow: 0 0 0 10px rgb(6 109 105 / 0.14);
+    transform: scaleY(0.45);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orbThinking .rings {
+  .wavesListening .vbarInner,
+  .wavesThinking .vbar {
     animation: none;
   }
+
+  .vbar {
+    transition: opacity var(--dur-state) var(--ease-out);
+  }
+}
+
+/* On the review the list matters most: the voice control stays small. */
+.speakQuiet {
+  gap: var(--s-2);
+  padding-block: 0;
+}
+
+.speakQuiet .waves {
+  height: 36px;
+}
+
+.speakBtn,
+.speakBtnQuiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-width: 200px;
+  min-height: var(--touch);
+  padding: 0 var(--s-6);
+  border-radius: var(--r-pill);
+  font-size: var(--t-lg);
+  font-weight: 600;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color var(--dur-feedback) var(--ease-out),
+    transform var(--dur-feedback) var(--ease-out);
+}
+
+.speakBtn {
+  border: 0;
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+  box-shadow: var(--shadow-1);
+}
+
+.speakBtnQuiet {
+  border: var(--control-w) solid var(--c-brand);
+  background: var(--c-bg);
+  color: var(--c-brand-strong);
+}
+
+.speakBtn:active:not(:disabled),
+.speakBtnQuiet:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.speakBtn.speakBtnOn {
+  background: var(--c-brand-strong);
+}
+
+.speakBtnQuiet.speakBtnOn {
+  background: var(--c-brand-soft);
+}
+
+.speakBtn:disabled,
+.speakBtnQuiet:disabled {
+  opacity: 0.7;
+}
+
+.speakBtn:focus-visible,
+.speakBtnQuiet:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+.speakHint {
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: var(--t-md);
+  text-align: center;
+  text-wrap: balance;
 }
 
 .state {
@@ -661,4 +911,85 @@
 
 .kinWho {
   font-weight: 600;
+}
+
+/* ---------- How the call works ---------- */
+.how {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.howStep {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-4);
+  animation: hx-arrive var(--dur-screen-in) var(--ease-arrive) both;
+}
+
+.howStep:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.howStep:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.howStep:nth-child(4) {
+  animation-delay: 180ms;
+}
+
+.howIcon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-pill);
+  background: var(--c-brand-soft);
+  color: var(--c-brand-strong);
+}
+
+.howText {
+  padding-top: 9px;
+  font-size: var(--t-md);
+  line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .howStep {
+    animation-name: hx-fade;
+  }
+}
+
+/* ---------- Review at the end ---------- */
+.reviewGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.reviewHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.reviewTitle {
+  margin: 0;
+  font-size: var(--t-md);
+  font-weight: 600;
+}
+
+.reviewEmpty {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-ink-2);
+  font-size: var(--t-md);
 }
