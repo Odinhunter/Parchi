@@ -152,18 +152,18 @@ export function HomeView({
             // Keyed so the next dose replaces this one rather than editing it.
             <section key={next.dose.key} className={styles.hero} aria-label={t(lang, "nextDose")}>
               <HeroScene day={next.dose.timing === "morning" || next.dose.timing === "afternoon"} />
-              <p className={styles.heroEyebrow} lang={htmlLang(lang)}>
-                <Icon name={TIMING_ICON[next.dose.timing]} size={17} />
-                {next.tomorrow ? `${t(lang, "tomorrow")} · ` : ""}
-                {t(lang, "nextDose")}
-              </p>
-              <h2 className={styles.heroName} lang="en">
-                {medicineLabel(next.dose.medicine)}
-              </h2>
-              <p className={styles.heroTime} lang={htmlLang(lang)}>
-                {formatTime(next.dose.at, lang)}
-                {lang === "en-IN" && ` · ${t(lang, `timing.${next.dose.timing}`)}`}
-              </p>
+              {/* One row: when, then what, at the left; the actions at the right. */}
+              <div className={styles.heroText}>
+                <p className={styles.heroEyebrow} lang={htmlLang(lang)}>
+                  <Icon name={TIMING_ICON[next.dose.timing]} size={16} />
+                  {/* Today: just the time (the card is the next medicine, as its label says). */}
+                  {next.tomorrow && `${t(lang, "tomorrow")} · `}
+                  {formatTime(next.dose.at, lang)}
+                </p>
+                <h2 className={styles.heroName} lang="en">
+                  {medicineLabel(next.dose.medicine)}
+                </h2>
+              </div>
               <div className={styles.heroActions}>
                 {!next.tomorrow && (
                   <button
@@ -172,8 +172,8 @@ export function HomeView({
                     onClick={() => onTaken(next.dose)}
                     aria-label={`${both(lang, "markTaken")}: ${next.dose.medicine.name}`}
                   >
-                    <Icon name="check" size={20} />
-                    {t(lang, "markTaken")}
+                    <Icon name="check" size={18} />
+                    {t(lang, "taken")}
                   </button>
                 )}
                 <button
@@ -182,7 +182,7 @@ export function HomeView({
                   onClick={() => onHear(next.dose)}
                   aria-label={`${both(lang, "hearIt")}: ${next.dose.medicine.name}`}
                 >
-                  <Icon name="speaker" size={21} />
+                  <Icon name="speaker" size={20} />
                 </button>
               </div>
             </section>

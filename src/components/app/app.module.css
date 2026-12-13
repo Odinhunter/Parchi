@@ -2569,8 +2569,11 @@ button.openCheck {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 13px 16px 14px;
-  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 11px 12px 11px 16px;
+  border-radius: 18px;
   background: linear-gradient(115deg, #063e47, #096467 72%, #107777);
   color: #ffffff;
   box-shadow: 0 8px 18px -12px #104d53a3;
@@ -2592,12 +2595,19 @@ button.openCheck {
   margin: 0;
   color: #b6ede5;
   font-size: 0.8125rem;
+  white-space: nowrap;
   font-weight: 600;
 }
 
+.heroText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .heroName {
-  margin: 3px 0 1px;
+  margin: 2px 0 0;
   font-size: var(--t-lg);
+  line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.8px;
 }
@@ -2612,8 +2622,8 @@ button.openCheck {
 .heroActions {
   display: flex;
   align-items: center;
+  flex: 0 0 auto;
   gap: 8px;
-  margin-top: 11px;
 }
 
 .heroTake,
@@ -2629,7 +2639,7 @@ button.openCheck {
 }
 
 .heroTake {
-  padding: 0 17px;
+  padding: 0 14px 0 11px;
   border: 0;
   border-radius: 14px;
   background: #ffffff;
@@ -2803,11 +2813,7 @@ button.openCheck {
   }
 
   .homeBody .hero {
-    padding: 10px 14px 11px;
-  }
-
-  .homeBody .heroActions {
-    margin-top: 8px;
+    padding-block: 8px;
   }
 
   .homeBody .heroTake,
