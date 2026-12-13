@@ -12,6 +12,8 @@ export function HistoryView({
   onOpen,
   testReports = 0,
   onTests,
+  papers = 0,
+  onPapers,
 }: {
   lang: LanguageCode;
   /** This person's visits only, newest first. */
@@ -20,9 +22,24 @@ export function HistoryView({
   /** Checked papers with test results; with any, a row opens their tests over time. */
   testReports?: number;
   onTests?: () => void;
+  /** This person's saved papers (reports, prescriptions, hospital papers). */
+  papers?: number;
+  /** Opens their old papers, where a photo or PDF is added. */
+  onPapers?: () => void;
 }) {
   return (
     <div className={styles.body}>
+      {onPapers && (
+        <button type="button" className={styles.historyRow} onClick={onPapers}>
+          <Icon name="plus" size={22} />
+          <span className={styles.historyText}>
+            <span className={styles.historyName}>{t(lang, "records.addReport")}</span>
+            <span className={styles.historySub}>{papers > 0 ? t(lang, "records.reportsSaved", { n: papers }) : t(lang, "records.addReportNote")}</span>
+          </span>
+          <Icon name="chevron" size={20} />
+        </button>
+      )}
+
       {testReports > 0 && onTests && (
         <button type="button" className={styles.historyRow} onClick={onTests}>
           <span className={styles.historyText}>
