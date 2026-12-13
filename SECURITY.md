@@ -22,8 +22,14 @@ rather than opening a public issue.
   and drops anything unsupported (`src/lib/evidence.ts`).
 - **Errors say little.** API errors are short codes. Sarvam's error bodies,
   which can echo patient speech, are never logged or returned.
-- **Health data stays on the phone.** Patient records, audio and photos are
-  stored in the browser on the patient's device. The server keeps nothing.
+- **Health data lives on the phone first.** Patient records, audio and photos
+  are stored in the browser on the patient's device. With a family account,
+  they are also backed up to Supabase (Mumbai): records in Postgres, audio and
+  photos in a private Storage bucket, both behind row-level rules that keep
+  each family to its own rows and folder. Our server holds only the
+  publishable key and passes on the user's own token; it stores nothing
+  itself. The family agrees to a privacy notice first, and can delete the
+  account and the whole backup from Settings.
   Photos of old papers are shrunk and re-encoded on the phone first, which
   strips location and other metadata, then sent one page at a time to be read.
   A PDF is opened on the phone (pdf.js, which never runs the PDF's own

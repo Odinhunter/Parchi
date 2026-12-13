@@ -596,6 +596,12 @@ export default function VoiceApp() {
     return code;
   }, [data, router]);
 
+  const onDeleteAccount = useCallback(async () => {
+    const code = await data.deleteAccountAndClear();
+    if (!code) router.replace("/start");
+    return code;
+  }, [data, router]);
+
   const onDropSample = useCallback(async () => {
     const next = await data.dropSampleFamily();
     if (!next.ownerId) router.replace("/start");
@@ -1058,6 +1064,7 @@ export default function VoiceApp() {
           onDropSample={() => void onDropSample()}
           onClearEverything={() => void onClearEverything()}
           onSignOutAndClear={onSignOutAndClear}
+          onDeleteAccount={onDeleteAccount}
           cloud={data.cloud}
         />
       );
@@ -1118,6 +1125,7 @@ export default function VoiceApp() {
               onReplace={() => void data.cloud.replaceWithBackup()}
               onSignOut={() => void data.cloud.signOut()}
               onSignOutAndClear={onSignOutAndClear}
+              onDeleteAccount={onDeleteAccount}
               onContinueHere={() => setGatePutOff(true)}
             />
           </main>

@@ -20,6 +20,8 @@ export const SERVER_ERROR_CODES = [
   "email_taken",
   "weak_password",
   "too_many_deletes",
+  "consent_needed",
+  "bad_code",
 ] as const;
 
 export type ServerErrorCode = (typeof SERVER_ERROR_CODES)[number];

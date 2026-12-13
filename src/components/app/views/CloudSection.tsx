@@ -3,6 +3,8 @@
 import { useId, useState } from "react";
 import { t } from "@/i18n";
 import type { ApiErrorCode } from "@/lib/api-errors";
+import type { SignInMode } from "@/lib/client/cloud";
+import type { Consent } from "@/lib/cloud/protocol";
 import { downloadRecords } from "@/lib/client/records-io";
 import { formatTime } from "@/lib/format";
 import type { LanguageCode } from "@/lib/languages";
@@ -18,23 +20,29 @@ import type { CloudStatus } from "../useCloud";
 export function CloudSection({
   lang,
   status,
+  mediaWaiting = null,
   onSignIn,
   onSyncNow,
   onReplace,
   onSignOut,
   onSignOutAndClear,
+  onDeleteAccount,
   required = false,
   onContinueHere,
 }: {
   lang: LanguageCode;
   status: CloudStatus;
-  onSignIn: (mode: "login" | "signup", email: string, password: string) => Promise<ApiErrorCode | null>;
+  /** Photos and recordings on this phone not in the backup yet (null: not known). */
+  mediaWaiting?: number | null;
+  onSignIn: (mode: SignInMode, email: string, password: string, consent: Consent | null, resetCode?: string) => Promise<ApiErrorCode | null>;
   onSyncNow: () => void;
   onReplace: () => void;
   /** Leaves the account without keeping this family's records (the "Cancel" of a choice). */
   onSignOut: () => void;
   /** Backs up, then signs out and removes the records from this phone. Returns an error when the backup could not finish. */
   onSignOutAndClear: () => Promise<ApiErrorCode | null>;
+  /** Deletes the account and its backup (withdraws consent), then clears this phone. Returns an error, or null. */
+  onDeleteAccount: () => Promise<ApiErrorCode | null>;
   /** An account is required: the sign-in form is open and cannot be closed. */
   required?: boolean;
   /** With `required`: carry on on the phone for now when the backup can't be reached. */
@@ -45,6 +53,9 @@ export function CloudSection({
   const [signOutError, setSignOutError] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState(false);
   if (status.name === "off") return null;
 
   return (
@@ -56,7 +67,16 @@ export function CloudSection({
       {status.name === "signedOut" && (
         <>
           <p className={styles.recordsNote} role={status.message ? "status" : undefined}>
-            {t(lang, status.message === "signedOutRemote" ? "cloud.signedOutRemote" : required ? "cloud.required" : "cloud.note")}
+            {t(
+              lang,
+              status.message === "signedOutRemote"
+                ? "cloud.signedOutRemote"
+                : status.message === "consentNeeded"
+                  ? "cloud.consentNeeded"
+                  : required
+                    ? "cloud.required"
+                    : "cloud.note",
+            )}
           </p>
           {!open && !required ? (
             <button type="button" className={styles.secondaryBtn} onClick={() => setOpen(true)}>
@@ -70,8 +90,8 @@ export function CloudSection({
               createFirst={required}
               onCancel={required ? undefined : () => setOpen(false)}
               onContinueHere={required ? onContinueHere : undefined}
-              onSubmit={async (mode, email, password) => {
-                const code = await onSignIn(mode, email, password);
+              onSubmit={async (mode, email, password, consent, resetCode) => {
+                const code = await onSignIn(mode, email, password, consent, resetCode);
                 if (!code) setOpen(false);
                 return code;
               }}
@@ -106,6 +126,9 @@ export function CloudSection({
                 ? t(lang, "cloud.backedUp", { time: formatTime(status.at, lang) })
                 : t(lang, "cloud.failed")}
           </p>
+          {mediaWaiting !== null && mediaWaiting > 0 && (
+            <p className={styles.recordsNote}>{t(lang, "cloud.mediaWaiting", { n: mediaWaiting })}</p>
+          )}
           <button type="button" className={styles.secondaryBtn} disabled={status.name === "syncing"} onClick={onSyncNow}>
             {t(lang, status.name === "failed" ? "cloud.retry" : "cloud.syncNow")}
           </button>
@@ -139,6 +162,40 @@ export function CloudSection({
                 {t(lang, "cloud.signOutYes")}
               </button>
               <button type="button" className={styles.ghostBtn} disabled={signingOut} onClick={() => setConfirmSignOut(false)}>
+                {t(lang, "cloud.cancel")}
+              </button>
+            </>
+          )}
+          {!confirmDelete ? (
+            <button type="button" className={styles.ghostBtn} disabled={deleting} onClick={() => setConfirmDelete(true)}>
+              {t(lang, "cloud.delete")}
+            </button>
+          ) : (
+            <>
+              <p className={styles.cloudStatus}>{t(lang, "cloud.deleteNote")}</p>
+              <button type="button" className={styles.secondaryBtn} disabled={deleting} onClick={() => void downloadRecords()}>
+                {t(lang, "records.download")}
+              </button>
+              {deleteError && (
+                <p className={styles.cloudError} role="alert">
+                  {t(lang, "cloud.deleteFailed")}
+                </p>
+              )}
+              <button
+                type="button"
+                className={styles.dangerBtn}
+                disabled={deleting}
+                onClick={async () => {
+                  setDeleting(true);
+                  setDeleteError(false);
+                  const code = await onDeleteAccount();
+                  setDeleting(false);
+                  if (code) setDeleteError(true);
+                }}
+              >
+                {t(lang, "cloud.deleteYes")}
+              </button>
+              <button type="button" className={styles.ghostBtn} disabled={deleting} onClick={() => setConfirmDelete(false)}>
                 {t(lang, "cloud.cancel")}
               </button>
             </>

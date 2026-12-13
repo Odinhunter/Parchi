@@ -4,6 +4,7 @@ import { isServerErrorCode, type ApiErrorCode } from "@/lib/api-errors";
 import { withBase } from "@/lib/base-path";
 import {
   CloudSettingsSchema,
+  type Consent,
   MAX_UPSERTS,
   parseRecord,
   SyncResponseSchema,
@@ -69,7 +70,7 @@ export class CloudError extends Error {
   }
 }
 
-async function post(path: string, body: unknown): Promise<unknown> {
+export async function post(path: string, body: unknown): Promise<unknown> {
   let res: Response;
   try {
     res = await fetch(withBase(`/api/cloud/${path}`), {
@@ -95,21 +96,41 @@ async function post(path: string, body: unknown): Promise<unknown> {
   return json;
 }
 
-/** Whether this server has cloud backup set up. */
-export async function cloudAvailable(): Promise<boolean> {
+/** "reset": a new password with the code emailed for it (signs in too). */
+export type SignInMode = "login" | "signup" | "reset";
+
+/** Whether this server has cloud backup set up, and can email password-reset codes. */
+export async function cloudFeatures(): Promise<{ cloud: boolean; passwordReset: boolean }> {
   try {
     const res = await fetch(withBase("/api/status"), { cache: "no-store" });
-    const body = (await res.json()) as { cloud?: unknown };
-    return body.cloud === true;
+    const body = (await res.json()) as { cloud?: unknown; passwordReset?: unknown };
+    return { cloud: body.cloud === true, passwordReset: body.cloud === true && body.passwordReset === true };
   } catch {
-    return false;
+    return { cloud: false, passwordReset: false };
   }
+}
+
+/** Whether this server has cloud backup set up. */
+export async function cloudAvailable(): Promise<boolean> {
+  return (await cloudFeatures()).cloud;
+}
+
+/** Asks for a password-reset code by email. Returns an error code, or null (sent, if the account exists). */
+export function requestResetCode(email: string): Promise<ApiErrorCode | null> {
+  return serial(async () => {
+    try {
+      await post("reset/start", { email });
+      return null;
+    } catch (err) {
+      return err instanceof CloudError ? err.code : "upstream_error";
+    }
+  });
 }
 
 // One cloud request at a time: Supabase replaces the refresh token on each
 // use, so two requests refreshing at once could end the session.
 let chain: Promise<unknown> = Promise.resolve();
-function serial<T>(task: () => Promise<T>): Promise<T> {
+export function serial<T>(task: () => Promise<T>): Promise<T> {
   const run = chain.then(task, task);
   chain = run.catch(() => undefined);
   return run;
@@ -241,7 +262,8 @@ export type SyncOutcome =
 
 function failure(err: unknown): SyncOutcome {
   const code = err instanceof CloudError ? err.code : "upstream_error";
-  return { ok: false, needsChoice: false, code, signedOut: code === "signed_out" };
+  // An account that has not agreed to the current privacy notice is signed out here; signing in asks for the agreement.
+  return { ok: false, needsChoice: false, code, signedOut: code === "signed_out" || code === "consent_needed" };
 }
 
 /**
@@ -283,11 +305,27 @@ export function syncNow(options: { replaceLocal?: boolean } = {}): Promise<SyncO
   });
 }
 
-/** Signs in or creates the account. The first sync is the caller's next step. */
-export function signIn(mode: "login" | "signup", email: string, password: string): Promise<{ ok: true } | { ok: false; code: ApiErrorCode }> {
+/**
+ * Signs in or creates the account. Creating one needs the agreement to the
+ * privacy notice; signing in sends it only when given (the server answers
+ * "consent_needed" for an account that has not agreed yet). The first sync is
+ * the caller's next step.
+ */
+export function signIn(
+  mode: SignInMode,
+  email: string,
+  password: string,
+  consent: Consent | null,
+  resetCode?: string,
+): Promise<{ ok: true } | { ok: false; code: ApiErrorCode }> {
   return serial(async () => {
     try {
-      const body = (await post(mode, { email, password })) as { email?: unknown };
+      if (mode === "signup" && !consent) return { ok: false, code: "consent_needed" } as const;
+      const path = mode === "reset" ? "reset/finish" : mode;
+      const payload: Record<string, unknown> = { email, password };
+      if (consent) payload.consent = consent;
+      if (mode === "reset") payload.code = resetCode ?? "";
+      const body = (await post(path, payload)) as { email?: unknown };
       const signedInAs = typeof body.email === "string" ? body.email : email;
       const previous = await loadCloudState();
       // Another account than last time on this phone: start its bookkeeping afresh.
@@ -296,6 +334,22 @@ export function signIn(mode: "login" | "signup", email: string, password: string
       return { ok: true } as const;
     } catch (err) {
       return { ok: false, code: err instanceof CloudError ? err.code : "upstream_error" } as const;
+    }
+  });
+}
+
+/**
+ * Deletes the account and the family's whole backup (this is how consent is
+ * withdrawn). The caller then clears this phone. Returns an error code, or null.
+ */
+export function deleteAccount(): Promise<ApiErrorCode | null> {
+  return serial(async () => {
+    try {
+      await post("delete-account", { confirm: "delete my account" });
+      await saveCloudState({ ...EMPTY });
+      return null;
+    } catch (err) {
+      return err instanceof CloudError ? err.code : "upstream_error";
     }
   });
 }

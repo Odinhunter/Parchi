@@ -10,6 +10,8 @@ import { ImportRecordsButton } from "../ImportRecordsButton";
 import { both, Icon } from "../ui";
 import type { CloudStatus } from "../useCloud";
 import type { ApiErrorCode } from "@/lib/api-errors";
+import type { SignInMode } from "@/lib/client/cloud";
+import type { Consent } from "@/lib/cloud/protocol";
 import { CloudSection } from "./CloudSection";
 
 /** Screen language, the family, and removing data. */
@@ -23,6 +25,7 @@ export function SettingsView({
   onDropSample,
   onClearEverything,
   onSignOutAndClear,
+  onDeleteAccount,
   cloud,
 }: {
   lang: LanguageCode;
@@ -34,9 +37,11 @@ export function SettingsView({
   onDropSample: () => void;
   onClearEverything: () => void;
   onSignOutAndClear: () => Promise<ApiErrorCode | null>;
+  onDeleteAccount: () => Promise<ApiErrorCode | null>;
   cloud: {
     status: CloudStatus;
-    signIn: (mode: "login" | "signup", email: string, password: string) => Promise<ApiErrorCode | null>;
+    mediaWaiting: number | null;
+    signIn: (mode: SignInMode, email: string, password: string, consent: Consent | null, resetCode?: string) => Promise<ApiErrorCode | null>;
     syncNow: () => Promise<void>;
     replaceWithBackup: () => Promise<void>;
     signOut: () => Promise<void>;
@@ -98,11 +103,13 @@ export function SettingsView({
       <CloudSection
         lang={lang}
         status={cloud.status}
+        mediaWaiting={cloud.mediaWaiting}
         onSignIn={cloud.signIn}
         onSyncNow={() => void cloud.syncNow()}
         onReplace={() => void cloud.replaceWithBackup()}
         onSignOut={() => void cloud.signOut()}
         onSignOutAndClear={onSignOutAndClear}
+        onDeleteAccount={onDeleteAccount}
       />
 
       {cloud.status.name === "off" ? (

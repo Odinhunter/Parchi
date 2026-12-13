@@ -7,7 +7,8 @@ import { HandoverArt } from "@/components/art/HandoverArt";
 import { Avatar } from "@/components/people/Avatar";
 import { ImportRecordsButton } from "@/components/app/ImportRecordsButton";
 import { CloudSignInForm } from "@/components/app/CloudSignInForm";
-import { cloudAvailable, signIn, signOut, syncNow } from "@/lib/client/cloud";
+import { cloudAvailable, signIn, signOut, syncNow, type SignInMode } from "@/lib/client/cloud";
+import type { Consent } from "@/lib/cloud/protocol";
 import { PersonForm } from "@/components/people/PersonForm";
 import { relationKey } from "@/lib/relations";
 import { firstName } from "@/components/people/PersonSwitch";
@@ -67,8 +68,8 @@ export default function Onboarding() {
   }, []);
 
   /** Signs in and brings the family from the backup; an empty backup signs out again. */
-  const signInFromBackup = async (email: string, password: string) => {
-    const signedIn = await signIn("login", email, password);
+  const signInFromBackup = async (mode: SignInMode, email: string, password: string, consent: Consent | null, resetCode?: string) => {
+    const signedIn = await signIn(mode === "reset" ? "reset" : "login", email, password, consent, resetCode);
     if (!signedIn.ok) return signedIn.code;
     const synced = await syncNow();
     if (!synced.ok) return synced.needsChoice ? "upstream_error" : synced.code;
@@ -164,9 +165,9 @@ export default function Onboarding() {
    * family on this phone and back it up. Signing in to an account that already
    * holds another family leaves the choice to the app's sign-in screen.
    */
-  const saveWithAccount = async (mode: "login" | "signup", email: string, password: string) => {
+  const saveWithAccount = async (mode: SignInMode, email: string, password: string, consent: Consent | null, resetCode?: string) => {
     if (!owner || !pending) return null;
-    const signedIn = await signIn(mode, email, password);
+    const signedIn = await signIn(mode, email, password, consent, resetCode);
     if (!signedIn.ok) return signedIn.code;
     setBusy(true);
     await createProfile(language, owner, pending.people);
@@ -224,7 +225,7 @@ export default function Onboarding() {
                 note={t(language, "onb.signInNote")}
                 allowCreate={false}
                 onCancel={() => setSigningIn(false)}
-                onSubmit={(_mode, email, password) => signInFromBackup(email, password)}
+                onSubmit={signInFromBackup}
               />
             </div>
           ) : (

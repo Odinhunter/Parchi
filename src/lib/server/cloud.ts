@@ -3,6 +3,8 @@ import { createClient, type Session, type SupabaseClient } from "@supabase/supab
 import { NextResponse, type NextRequest } from "next/server";
 import { BASE_PATH } from "@/lib/base-path";
 import type { ServerErrorCode } from "@/lib/api-errors";
+import { NOTICE_VERSION } from "@/lib/cloud/protocol";
+import type { MediaType } from "@/lib/cloud/media";
 import { readCloudConfig, type CloudConfig } from "./config";
 import { createGuard } from "./guard";
 import { apiError } from "./http";
@@ -33,6 +35,20 @@ const cloudGuard = createGuard({
   DAILY_SARVAM_CALL_LIMIT: String(Number.MAX_SAFE_INTEGER),
 });
 
+// Password reset sends email and checks codes: much tighter limits, so it
+// cannot be used to flood someone's inbox or guess a code.
+const resetGuard = createGuard({
+  RATE_LIMIT_PER_MINUTE: "5",
+  GLOBAL_RATE_LIMIT_PER_MINUTE: "60",
+  DAILY_SARVAM_CALL_LIMIT: String(Number.MAX_SAFE_INTEGER),
+});
+
+/** The extra limit on password-reset requests: null when allowed, else the response. */
+export function admitReset(request: NextRequest): NextResponse | null {
+  const admitted = resetGuard.admit(request, 0);
+  return admitted.ok ? null : apiError("rate_limited", { "Retry-After": "60" });
+}
+
 function client(config: CloudConfig, accessToken?: string): SupabaseClient {
   return createClient(config.url, config.key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -49,11 +65,14 @@ export const userClient = (config: CloudConfig, accessToken: string) => client(c
  * JSON without asking first, and browsers mark cross-site requests), and the
  * per-minute limits.
  */
-export function admitCloud(request: NextRequest): { config: CloudConfig } | { refused: NextResponse } {
+export function admitCloud(request: NextRequest, accept: "json" | MediaType = "json"): { config: CloudConfig } | { refused: NextResponse } {
   const config = readCloudConfig();
   if (!config) return { refused: apiError("cloud_off") };
-  const contentType = request.headers.get("content-type") ?? "";
-  if (!contentType.toLowerCase().startsWith("application/json")) return { refused: apiError("bad_request") };
+  const contentType = (request.headers.get("content-type") ?? "").toLowerCase();
+  // A photo or recording must say exactly what it is. Like JSON, these types
+  // cannot be sent by a form on another site without the browser asking first.
+  const typeOk = accept === "json" ? contentType.startsWith("application/json") : contentType === accept;
+  if (!typeOk) return { refused: apiError("bad_request") };
   const site = request.headers.get("sec-fetch-site");
   if (site !== null && site !== "same-origin") return { refused: apiError("forbidden") };
   if (site === null) {
@@ -148,4 +167,18 @@ export function authErrorCode(error: { code?: string; status?: number } | null):
   if (code === "weak_password") return "weak_password";
   if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || error?.status === 429) return "rate_limited";
   return "upstream_error";
+}
+
+/**
+ * The signed-in user's family, once they agreed to the current privacy notice.
+ * Otherwise the response to send (signed out, consent needed, or an error).
+ */
+export async function familyFor(db: SupabaseClient): Promise<{ familyId: string } | { refused: NextResponse }> {
+  const start = await db.rpc("sync_start", { p_version: NOTICE_VERSION });
+  if (start.error) return { refused: start.error.code === "42501" || start.error.code === "PGRST301" ? signedOut() : apiError("upstream_error") };
+  const row = (start.data as Array<{ family_id: string; consented: boolean }> | null)?.[0];
+  if (!row) return { refused: apiError("upstream_error") };
+  // Nothing is saved or sent back until the account agreed to the current privacy notice.
+  if (!row.consented) return { refused: clearSessionCookies(apiError("consent_needed")) };
+  return { familyId: row.family_id };
 }

@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import { MAX_SYNC_BODY_BYTES, parseRecord, SyncRequestSchema, type Pulled } from "@/lib/cloud/protocol";
-import { admitCloud, currentSession, setSessionCookies, signedOut, userClient } from "@/lib/server/cloud";
+import { admitCloud, currentSession, familyFor, setSessionCookies, signedOut, userClient } from "@/lib/server/cloud";
 import { apiError, apiJson, readJson, TooLargeError } from "@/lib/server/http";
+import { removeMediaForDeletes } from "@/lib/server/media";
 
 export const dynamic = "force-dynamic";
 
@@ -39,9 +40,9 @@ export async function POST(request: NextRequest) {
     if (!session) return signedOut();
     const db = userClient(config, session.accessToken);
 
-    const family = await db.rpc("ensure_family");
-    if (family.error) return family.error.code === "42501" || family.error.code === "PGRST301" ? signedOut() : apiError("upstream_error");
-    const familyId = family.data as string;
+    const family = await familyFor(db);
+    if ("refused" in family) return family.refused;
+    const { familyId } = family;
 
     if (upserts.length > 0 || body.data.deletes.length > 0) {
       const pushed = await db.rpc("push_changes", {
@@ -51,6 +52,9 @@ export async function POST(request: NextRequest) {
         p_confirm: body.data.confirm,
       });
       if (pushed.error) return apiError(pushed.error.hint === "too_many_deletes" ? "too_many_deletes" : "upstream_error");
+      // The photos and recordings of deleted visits and papers go too. Best
+      // effort: a file left behind is removed with the account.
+      if (body.data.deletes.length > 0) await removeMediaForDeletes(db, familyId, body.data.deletes).catch(() => undefined);
     }
 
     const pulled = await db.rpc("pull_changes", {

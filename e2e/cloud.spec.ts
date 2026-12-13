@@ -13,6 +13,13 @@ import { watchForErrors } from "./helpers";
 
 const live = process.env.CLOUD_E2E === "on";
 
+/** Ticks the privacy notice's two boxes (they start unticked; no account without them). */
+async function agree(page: Page) {
+  await expect(page.getByRole("heading", { name: "Privacy notice" })).toBeVisible();
+  await page.getByRole("checkbox", { name: /I have read this notice/ }).check();
+  await page.getByRole("checkbox", { name: /I have permission from the adults/ }).check();
+}
+
 async function openSettings(page: Page) {
   const home = page.getByRole("button", { name: "Home", exact: true });
   if (await home.isVisible()) await home.click();
@@ -78,6 +85,7 @@ test("backs up on one phone and opens the same records on another", async ({ bro
   await a.page.getByRole("button", { name: "Back up and use on another phone" }).click();
   await a.page.getByLabel("Email").fill(email);
   await a.page.getByLabel(/^Password/).fill(password);
+  await agree(a.page);
   await a.page.getByRole("button", { name: "Create account" }).click();
   await expect(a.page.getByText(/^Backed up at /)).toBeVisible({ timeout: 20_000 });
   await expect(a.page.getByText(`Backing up to ${email}`)).toBeVisible();
@@ -155,6 +163,7 @@ test("a new family needs an account; signing out backs up and clears the phone",
   await expect(page.getByRole("button", { name: "Cancel" })).toHaveCount(0);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel(/^Password/).fill(password);
+  await agree(page);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/app/, { timeout: 30_000 });
 
@@ -207,6 +216,7 @@ test("a family set up while the backup was unreachable is asked for an account o
   await expect(page.getByRole("heading", { name: "Save your family's records" })).toBeVisible({ timeout: 20_000 });
   await page.getByLabel("Email").fill(email);
   await page.getByLabel(/^Password/).fill(password);
+  await agree(page);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Save your family's records" })).toHaveCount(0, { timeout: 20_000 });
   await openSettings(page);
@@ -235,6 +245,7 @@ test("when the backup is down, a signed-in family keeps its records and a new fa
   await page.getByRole("button", { name: "Just me for now" }).click();
   await page.getByLabel("Email").fill(email);
   await page.getByLabel(/^Password/).fill(password);
+  await agree(page);
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByRole("button", { name: "Continue on this phone for now" }).click();
   await expect(page).toHaveURL(/\/app/, { timeout: 30_000 });
@@ -246,6 +257,7 @@ test("when the backup is down, a signed-in family keeps its records and a new fa
   await expect(page.getByRole("heading", { name: "Save your family's records" })).toBeVisible({ timeout: 20_000 });
   await page.getByLabel("Email").fill(email);
   await page.getByLabel(/^Password/).fill(password);
+  await agree(page);
   await page.getByRole("button", { name: "Create account" }).click();
   await openSettings(page);
   await expect(page.getByText(/^Backed up at /)).toBeVisible({ timeout: 20_000 });
@@ -257,5 +269,14 @@ test("when the backup is down, a signed-in family keeps its records and a new fa
   await expect(page.getByText("Sync failed. Your records are safe on this phone.")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Meena Shah").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Save your family's records" })).toHaveCount(0);
+
+  // Back again: deleting the account (withdrawing consent) removes the backup and clears the phone.
+  await page.unroute("**/api/cloud/**", down);
+  await page.reload();
+  await openSettings(page);
+  await expect(page.getByText(/^Backed up at /)).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Delete account and backup" }).click();
+  await page.getByRole("button", { name: "Delete everything" }).click();
+  await expect(page).toHaveURL(/\/start/, { timeout: 20_000 });
   await context.close();
 });
