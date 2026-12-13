@@ -102,28 +102,36 @@ export function SettingsView({
         onSignOut={() => void cloud.signOut()}
       />
 
-      <section aria-labelledby="set-records" className={styles.recordsActions}>
-        <h2 id="set-records" className={styles.sectionHead}>
-          {t(lang, "records.title")}
-        </h2>
-        <p className={styles.recordsNote}>{t(lang, "records.note")}</p>
-        <button type="button" className={styles.secondaryBtn} onClick={() => void downloadRecords()}>
-          {t(lang, "records.download")}
+      {cloud.status.name === "off" ? (
+        // No cloud backup on this server: moving phones works by PDF file.
+        <section aria-labelledby="set-records" className={styles.recordsActions}>
+          <h2 id="set-records" className={styles.sectionHead}>
+            {t(lang, "records.title")}
+          </h2>
+          <p className={styles.recordsNote}>{t(lang, "records.note")}</p>
+          <button type="button" className={styles.secondaryBtn} onClick={() => void downloadRecords()}>
+            {t(lang, "records.download")}
+          </button>
+          <ImportRecordsButton
+            lang={lang}
+            className={styles.ghostBtn}
+            label={t(lang, "records.import")}
+            onMessage={setRecordsMessage}
+            // Reload so every screen shows the added records.
+            onImported={() => window.setTimeout(() => window.location.reload(), 1500)}
+          />
+          {recordsMessage && (
+            <p className={styles.footNote} role="status">
+              {recordsMessage}
+            </p>
+          )}
+        </section>
+      ) : (
+        // With cloud backup, the PDF is only a copy to keep or print for a doctor.
+        <button type="button" className={styles.ghostBtn} onClick={() => void downloadRecords()}>
+          {t(lang, "records.copy")}
         </button>
-        <ImportRecordsButton
-          lang={lang}
-          className={styles.ghostBtn}
-          label={t(lang, "records.import")}
-          onMessage={setRecordsMessage}
-          // Reload so every screen shows the added records.
-          onImported={() => window.setTimeout(() => window.location.reload(), 1500)}
-        />
-        {recordsMessage && (
-          <p className={styles.footNote} role="status">
-            {recordsMessage}
-          </p>
-        )}
-      </section>
+      )}
 
       <section className={styles.dangerZone}>
         {sampleFamily && (

@@ -119,8 +119,12 @@ docker compose up --build
 - **Prescription photo:** medicine names are read from the paper and matched
   against what the doctor said. Unclear names are flagged for checking.
 - **Your data stays on the phone:** the family profile, visits, recordings and
-  photos are stored in the browser (IndexedDB). There is no account and no
-  server database.
+  photos are stored in the browser (IndexedDB), with no account needed.
+- **Optional cloud backup:** a family can sign in from Settings to back up its
+  records and open them on another phone (Supabase Postgres in Mumbai, row-level
+  security per family; recordings and photos stay on the phone). Off unless
+  `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are set; without them, moving
+  phones works with a records PDF instead.
 
 ## Develop
 

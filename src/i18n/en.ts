@@ -36,6 +36,7 @@ export const en = {
   "records.note": "Download a PDF of every visit. Send the file itself to the new phone (as a WhatsApp document, by email or Drive) and import it there. Recordings and photos stay on this phone.",
   "records.download": "Download records (PDF)",
   "records.import": "Import records",
+  "records.copy": "Download a copy (PDF)",
   "records.imported": "Added {people} people and {visits} visits.",
   "records.notRecords": "This isn't a Parchi records file. Use the PDF downloaded from Parchi, not a re-saved copy.",
   "records.tooBig": "This file is too large to import.",
@@ -155,7 +156,7 @@ export const en = {
   tomorrow: "Tomorrow",
 
   // Patient details (for the doctor card)
-  patientDetailsHint: "Shown to the doctor on the doctor card. Kept only on this phone.",
+  patientDetailsHint: "Shown to the doctor on the doctor card. Kept on this phone, and in your cloud backup if you turn it on.",
   patientName: "Name",
   ageLabel: "Age",
   birthdayLabel: "Birthday",
@@ -217,7 +218,7 @@ export const en = {
   "onb.hxTitleYou": "Your Health History",
   "onb.hxNote": "Take a 3 minute call to help us build a better health profile",
   "onb.finish": "Open my health card",
-  "onb.privacy": "No account and no password. Your family's details stay on this phone.",
+  "onb.privacy": "No account needed. Your family's details stay on this phone unless you turn on cloud backup.",
   "onb.step": "Step {n} of {total}",
 
   // Past visits
@@ -316,7 +317,7 @@ export const en = {
   "role.grandfather": "grandfather",
   "role.grandmother": "grandmother",
   "role.grandparent": "grandparent",
-  "hx.consent": "This stays on this phone. The voice is sent to Sarvam only to turn it into text. Skip anything.",
+  "hx.consent": "This stays on this phone, and in your cloud backup if you turn it on. The voice is sent to Sarvam only to turn it into text. Skip anything.",
   "hx.consentFamily": "Please ask {name} if it is okay to share their health details.",
   "hx.begin": "Begin",
   "hx.q.conditions": "Do you have any long-term illness? Like sugar, BP, thyroid or asthma.",
@@ -525,6 +526,9 @@ export const en = {
   "cloud.err.offline": "No internet connection. Try again.",
   "cloud.err.busy": "Too many tries. Wait a minute, then try again.",
   "cloud.err.generic": "Could not reach the backup. Try again.",
+  "cloud.err.noFamily": "This account has no records yet. Set up your family first, then back up from Settings.",
+  "onb.signIn": "Already use Parchi? Sign in",
+  "onb.signInNote": "Sign in with the account you backed up to. Your family’s records will come to this phone.",
 } as const;
 
 export type StringKey = keyof typeof en;

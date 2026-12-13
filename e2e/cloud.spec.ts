@@ -52,6 +52,15 @@ test("with no cloud set up, Settings has no cloud backup section", async ({ page
   await openSettings(page);
   await expect(page.getByRole("heading", { name: "Family", exact: false }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Cloud backup" })).toHaveCount(0);
+  // Moving phones works by PDF instead, in Settings and in onboarding.
+  await expect(page.getByRole("heading", { name: "Move to another phone" })).toBeVisible();
+});
+
+test("with no cloud set up, onboarding offers the PDF import, not sign-in", async ({ page }) => {
+  test.skip(live, "this server has cloud backup on");
+  await page.goto("/start");
+  await expect(page.getByRole("button", { name: /Import your records/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Already use Parchi? Sign in" })).toHaveCount(0);
 });
 
 test("backs up on one phone and opens the same records on another", async ({ browser }) => {
@@ -98,6 +107,25 @@ test("backs up on one phone and opens the same records on another", async ({ bro
   await openSettings(a.page);
   await expect(a.page.getByText(/^Backed up at /)).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => medicinesLeft(a.page), { timeout: 20_000 }).toBe(startA - 2);
+
+  // Phone A's Settings no longer offers moving by PDF, only a copy to keep.
+  await openSettings(a.page);
+  await expect(a.page.getByRole("heading", { name: "Move to another phone" })).toHaveCount(0);
+  await expect(a.page.getByRole("button", { name: "Download a copy (PDF)" })).toBeVisible();
+
+  // A brand-new phone signs in during onboarding and goes straight to the family.
+  const c = await browser.newContext();
+  const cPage = await c.newPage();
+  const cErrors = watchForErrors(cPage);
+  await cPage.goto("./start");
+  await cPage.getByRole("button", { name: "Already use Parchi? Sign in" }).click();
+  await cPage.getByLabel("Email").fill(email);
+  await cPage.getByLabel(/^Password/).fill(password);
+  await cPage.getByRole("button", { name: "Sign in" }).click();
+  await expect(cPage).toHaveURL(/\/app/, { timeout: 30_000 });
+  expect(await medicinesLeft(cPage)).toBe(startA - 2);
+  cErrors();
+  await c.close();
 
   a.noErrors();
   b.noErrors();

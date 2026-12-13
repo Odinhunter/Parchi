@@ -1,0 +1,102 @@
+"use client";
+
+import { useId, useState, type FormEvent } from "react";
+import { t } from "@/i18n";
+import type { StringKey } from "@/i18n/en";
+import type { ApiErrorCode } from "@/lib/api-errors";
+import type { LanguageCode } from "@/lib/languages";
+import styles from "./app.module.css";
+
+export function cloudErrorKey(code: ApiErrorCode): StringKey {
+  if (code === "bad_login") return "cloud.err.badLogin";
+  if (code === "email_taken") return "cloud.err.emailTaken";
+  if (code === "weak_password" || code === "bad_request") return "cloud.err.weakPassword";
+  if (code === "offline") return "cloud.err.offline";
+  if (code === "rate_limited") return "cloud.err.busy";
+  return "cloud.err.generic";
+}
+
+/**
+ * Email and password for cloud backup, used in Settings (sign in or create an
+ * account) and in onboarding on a new phone (sign in only).
+ */
+export function CloudSignInForm({
+  lang,
+  note,
+  allowCreate,
+  onSubmit,
+  onCancel,
+}: {
+  lang: LanguageCode;
+  note: string;
+  allowCreate: boolean;
+  /** Returns an error code, or null when signed in. */
+  onSubmit: (mode: "login" | "signup", email: string, password: string) => Promise<ApiErrorCode | StringKey | null>;
+  onCancel: () => void;
+}) {
+  const id = useId();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<StringKey | null>(null);
+
+  const submit = async (mode: "login" | "signup", e?: FormEvent) => {
+    e?.preventDefault();
+    if (busy) return;
+    if (!email.includes("@")) return setError("cloud.err.badLogin");
+    if (password.length < 8) return setError("cloud.err.weakPassword");
+    setBusy(true);
+    setError(null);
+    const result = await onSubmit(mode, email.trim(), password);
+    setBusy(false);
+    if (result) setError(result.startsWith("cloud.") ? (result as StringKey) : cloudErrorKey(result as ApiErrorCode));
+  };
+
+  return (
+    <form className={styles.cloudForm} onSubmit={(e) => void submit("login", e)} noValidate>
+      <p className={styles.recordsNote}>{note}</p>
+      <label className={styles.cloudField} htmlFor={`${id}-email`}>
+        <span className={styles.cloudLabel}>{t(lang, "cloud.email")}</span>
+        <input
+          id={`${id}-email`}
+          className={styles.cloudInput}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          maxLength={254}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </label>
+      <label className={styles.cloudField} htmlFor={`${id}-password`}>
+        <span className={styles.cloudLabel}>{t(lang, "cloud.password")}</span>
+        <input
+          id={`${id}-password`}
+          className={styles.cloudInput}
+          type="password"
+          autoComplete="current-password"
+          maxLength={72}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </label>
+      {error && (
+        <p className={styles.cloudError} role="alert">
+          {t(lang, error)}
+        </p>
+      )}
+      <button type="submit" className={styles.primaryBtn} disabled={busy}>
+        {t(lang, "cloud.signIn")}
+      </button>
+      {allowCreate && (
+        <button type="button" className={styles.secondaryBtn} disabled={busy} onClick={() => void submit("signup")}>
+          {t(lang, "cloud.create")}
+        </button>
+      )}
+      <button type="button" className={styles.ghostBtn} disabled={busy} onClick={onCancel}>
+        {t(lang, "cloud.cancel")}
+      </button>
+    </form>
+  );
+}
