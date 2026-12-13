@@ -596,6 +596,12 @@ export default function VoiceApp() {
     return code;
   }, [data, router]);
 
+  const onDeleteAccount = useCallback(async () => {
+    const code = await data.deleteAccountAndClear();
+    if (!code) router.replace("/start");
+    return code;
+  }, [data, router]);
+
   const onDropSample = useCallback(async () => {
     const next = await data.dropSampleFamily();
     if (!next.ownerId) router.replace("/start");
@@ -1058,6 +1064,7 @@ export default function VoiceApp() {
           onDropSample={() => void onDropSample()}
           onClearEverything={() => void onClearEverything()}
           onSignOutAndClear={onSignOutAndClear}
+          onDeleteAccount={onDeleteAccount}
           cloud={data.cloud}
         />
       );
@@ -1103,7 +1110,7 @@ export default function VoiceApp() {
   // The sample family needs no account. When the backup can't be reached
   // (offline, or switched off), cloud status is "off" and the app works as usual.
   const cloudStatus = data.cloud.status.name;
-  if (!gatePutOff && (cloudStatus === "signedOut" || cloudStatus === "needsChoice") && people.some((p) => !p.sample)) {
+  if (!gatePutOff && (cloudStatus === "signedOut" || cloudStatus === "needsChoice" || cloudStatus === "needsConsent") && people.some((p) => !p.sample)) {
     return (
       <div className={styles.app} lang={htmlLang(screenLang)} data-tone={tone}>
         <div className={styles.viewport}>
@@ -1118,6 +1125,8 @@ export default function VoiceApp() {
               onReplace={() => void data.cloud.replaceWithBackup()}
               onSignOut={() => void data.cloud.signOut()}
               onSignOutAndClear={onSignOutAndClear}
+              onDeleteAccount={onDeleteAccount}
+              onAgree={data.cloud.agree}
               onContinueHere={() => setGatePutOff(true)}
             />
           </main>

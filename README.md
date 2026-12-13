@@ -122,9 +122,15 @@ docker compose up --build
   against what the doctor said. Unclear names are flagged for checking.
 - **Phone first, always backed up:** the family profile, visits, recordings and
   photos are stored in the browser (IndexedDB), so the app keeps working when
-  the internet or the backup is down. Every family's records (not recordings or
-  photos) are also backed up to an account (email and password, one per
-  family) on Supabase Postgres in Mumbai, with row-level security per family.
+  the internet or the backup is down. Every family's records are also backed
+  up to an account (email and password, one per family) on Supabase Postgres
+  in Mumbai, with row-level security per family; recordings and photos go to a
+  private Supabase Storage bucket, one folder per family under the same rules,
+  and open on the next phone. Creating the account shows a privacy notice
+  (DPDP Act 2023) with two unticked boxes; the agreement is recorded on the
+  server with the notice version, and Settings has "Delete account and
+  backup", which withdraws it. A forgotten password is reset with a 6-digit
+  code sent by email (needs an email sender set up in Supabase).
   Onboarding ends with creating the account; a family set up while the backup
   was unreachable is asked for one once it is back. Signing out backs up the
   last changes, then removes the records from the phone. The sample family

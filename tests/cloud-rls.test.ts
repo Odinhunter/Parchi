@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 /**
  * The database's row rules, tested against the real Supabase project with two
@@ -83,6 +83,11 @@ describe.skipIf(!enabled)("cloud row rules (live Supabase)", () => {
     expect(pushed.error).toBeNull();
   }, 60_000);
 
+  // Stored files are not removed by deleting the test users in SQL: remove them here.
+  afterAll(async () => {
+    await a?.db.storage.from("media").remove([`${a.family}/visit-photo/va`]);
+  });
+
   it("ensure_family is safe to call twice", async () => {
     const again = await a.db.rpc("ensure_family");
     expect(again.data).toBe(a.family);
@@ -157,5 +162,58 @@ describe.skipIf(!enabled)("cloud row rules (live Supabase)", () => {
     await a.db.rpc("push_changes", { p_family: a.family, p_upserts: [dose], p_deletes: [], p_confirm: false });
     const d = await a.db.from("records").select("deleted_at").eq("kind", "dose").eq("id", dose.id).single();
     expect(d.data?.deleted_at).toBeNull();
+  });
+
+  // Photos and recordings: the "media" bucket, one folder per family.
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
+
+  it("A stores and reads a photo in its own folder", async () => {
+    const up = await a.db.storage.from("media").upload(`${a.family}/visit-photo/va`, jpeg, { contentType: "image/jpeg", upsert: true });
+    expect(up.error).toBeNull();
+    const down = await a.db.storage.from("media").download(`${a.family}/visit-photo/va`);
+    expect(down.error).toBeNull();
+    const listed = await a.db.storage.from("media").list(`${a.family}/visit-photo`);
+    expect(listed.data?.map((f) => f.name)).toEqual(["va"]);
+  });
+
+  it("B cannot read, list, overwrite or delete A's files, or write into A's folder", async () => {
+    expect((await b.db.storage.from("media").download(`${a.family}/visit-photo/va`)).error).not.toBeNull();
+    expect((await b.db.storage.from("media").list(`${a.family}/visit-photo`)).data ?? []).toEqual([]);
+    expect((await b.db.storage.from("media").upload(`${a.family}/visit-photo/va`, jpeg, { contentType: "image/jpeg", upsert: true })).error).not.toBeNull();
+    expect((await b.db.storage.from("media").upload(`${a.family}/visit-photo/new`, jpeg, { contentType: "image/jpeg" })).error).not.toBeNull();
+    await b.db.storage.from("media").remove([`${a.family}/visit-photo/va`]);
+    expect((await a.db.storage.from("media").download(`${a.family}/visit-photo/va`)).error).toBeNull();
+    // Paths outside any family folder are refused too.
+    expect((await b.db.storage.from("media").upload(`not-a-family/x`, jpeg, { contentType: "image/jpeg" })).error).not.toBeNull();
+  });
+
+  it("without signing in, files are out of reach", async () => {
+    expect((await fresh().storage.from("media").download(`${a.family}/visit-photo/va`)).error).not.toBeNull();
+  });
+
+  it("the bucket refuses other file types", async () => {
+    const html = new TextEncoder().encode("<html></html>");
+    expect((await a.db.storage.from("media").upload(`${a.family}/visit-photo/h`, html, { contentType: "text/html" })).error).not.toBeNull();
+  });
+
+  // Consent: recorded for the caller only; nobody else's is visible.
+  it("records consent for the caller and reports it", async () => {
+    expect((await a.db.rpc("has_consent", { p_version: "rls-test" })).data).toBe(false);
+    expect((await a.db.rpc("record_consent", { p_version: "rls-test" })).error).toBeNull();
+    expect((await a.db.rpc("has_consent", { p_version: "rls-test" })).data).toBe(true);
+    expect((await b.db.rpc("has_consent", { p_version: "rls-test" })).data).toBe(false);
+    const start = await a.db.rpc("sync_start", { p_version: "rls-test" });
+    expect(start.data).toEqual([{ family_id: a.family, consented: true }]);
+    expect((await b.db.from("consents").select("user_id")).data).toEqual([]);
+    expect((await b.db.from("consents").insert({ user_id: a.userId, notice_version: "x", family_permission: true })).error).not.toBeNull();
+  });
+
+  it("delete_my_account removes only the caller, with the family's records", async () => {
+    await b.db.rpc("push_changes", { p_family: b.family, p_upserts: [person("pb", "Family B")], p_deletes: [], p_confirm: false });
+    expect((await b.db.rpc("delete_my_account")).error).toBeNull();
+    // A is untouched.
+    expect((await a.db.from("records").select("id").eq("id", "pa")).data).toHaveLength(1);
+    // B's session no longer works for anything.
+    expect((await b.db.rpc("ensure_family")).error).not.toBeNull();
   });
 });

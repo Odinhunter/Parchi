@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchLiveAvailable } from "@/lib/client/api";
-import { recordDeletes, signOut as cloudSignOut, syncNow as cloudSyncNow } from "@/lib/client/cloud";
+import { sendAllMedia } from "@/lib/client/media-sync";
+import { CloudError, deleteAccount as deleteCloudAccount, recordDeletes, signOut as cloudSignOut, syncNow as cloudSyncNow } from "@/lib/client/cloud";
 import type { ApiErrorCode } from "@/lib/api-errors";
 import { deletesForPerson } from "@/lib/cloud/sync-core";
 import * as db from "@/lib/client/db";
@@ -197,6 +198,23 @@ export function useAppData() {
   const signOutAndClear = useCallback(async (): Promise<ApiErrorCode | null> => {
     const synced = await cloudSyncNow();
     if (!synced.ok) return synced.needsChoice ? "upstream_error" : synced.code;
+    // Photos and recordings too: once the phone is cleared, unsent ones would be lost.
+    try {
+      if ((await sendAllMedia()) > 0) return "upstream_error";
+    } catch (err) {
+      return err instanceof CloudError ? err.code : "upstream_error";
+    }
+    await clearEverything();
+    return null;
+  }, [clearEverything]);
+
+  /**
+   * Deletes the account and its whole backup (withdrawing consent), then
+   * clears this phone, since a family's records need an account.
+   */
+  const deleteAccountAndClear = useCallback(async (): Promise<ApiErrorCode | null> => {
+    const code = await deleteCloudAccount();
+    if (code) return code;
     await clearEverything();
     return null;
   }, [clearEverything]);
@@ -252,6 +270,7 @@ export function useAppData() {
     isJustTaken,
     clearEverything,
     signOutAndClear,
+    deleteAccountAndClear,
     cloud,
   };
 }

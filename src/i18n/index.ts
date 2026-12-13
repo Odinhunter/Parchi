@@ -24,6 +24,8 @@ const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
     missed: "છૂટી ગઈ",
   },
   "hi-IN": {
+    // The machine used a masculine "I" (जोड़ रहा हूं); worded without it.
+    "consent.family": "जिन वयस्कों के रिकॉर्ड जोड़े जा रहे हैं, उनकी अनुमति मेरे पास है, और जिन बच्चों के रिकॉर्ड जोड़े जा रहे हैं, उनका माता-पिता या अभिभावक मैं ही हूँ।",
     listening: "सुन रहे हैं…",
     understanding: "समझ रहे हैं…",
     couldNotHear: "आवाज़ साफ़ सुनाई नहीं दी",
