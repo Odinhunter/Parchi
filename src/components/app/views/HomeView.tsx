@@ -10,30 +10,59 @@ import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
 import { both, Icon, TakenUndoBar, TIMING_ICON, type TakenUndo } from "../ui";
 
-/** The night scene behind the next medicine (from the design review). Decorative. */
-function HeroScene({ day }: { day: boolean }) {
+/**
+ * The scene behind the next medicine: a wide strip across the whole card, so
+ * it reads at this height. Day: sun with turning rays, drifting clouds, green
+ * hills. Night: moon, twinkling stars, dark hills. Decorative.
+ */
+function HeroScene({ day, roomy }: { day: boolean; roomy: boolean }) {
+  // With a Taken button at the right, the sun or moon sits in the free space above the name instead.
+  const sky = roomy ? undefined : "translate(-94 -6)";
   return (
-    <svg className={styles.heroScene} viewBox="0 0 200 190" aria-hidden="true">
-      <circle cx="151" cy="53" r="43" fill="#97e6d8" opacity=".075" />
-      <circle cx="151" cy="53" r="33" fill="#97e6d8" opacity=".09" />
-      {day ? <circle cx="151" cy="53" r="21" fill="#fff2be" /> : <path d="M155 29A25 25 0 1 0 175 62A26 26 0 0 1 155 29Z" fill="#fff2be" />}
-      <path
-        fill="#bcf6dc"
-        d="m98 46 2 6 6 2-6 2-2 6-2-6-6-2 6-2zm76-26 1.5 4.5L180 26l-4.5 1.5L174 32l-1.5-4.5L168 26l4.5-1.5zM127 86l1.5 4.5L133 92l-4.5 1.5L127 98l-1.5-4.5L121 92l4.5-1.5z"
-      />
-      <g fill="#c5ffed">
-        <circle cx="80" cy="24" r="1.4" />
-        <circle cx="114" cy="32" r="1" />
-        <circle cx="184" cy="85" r="1.3" />
-        <circle cx="106" cy="87" r="1.6" />
-      </g>
-      <path d="M0 190Q133 125 200 95V190" fill="#4ab1a3" opacity=".47" />
-      <path d="M0 130Q60 100 200 170V190H0" fill="#117271" />
-      <path d="M8 190Q130 155 200 132V190" fill="#1a8780" />
-      <g fill="#084e54">
-        <path d="M145 190q13-27 55-32v32" />
-        <path d="M170 186q-25-47 17-76-8 43-17 76m0-4q-29-11-30-42 26 13 30 42m10-5q-2-36 20-43-3 22-20 43" />
-      </g>
+    <svg className={styles.heroScene} viewBox="0 0 360 72" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      {day ? (
+        <>
+          <g transform={sky}>
+          <circle cx="262" cy="12" r="30" fill="#fff6c9" opacity=".13" />
+          <circle cx="262" cy="12" r="21" fill="#fff6c9" opacity=".2" />
+          <g className={styles.sceneRays} stroke="#ffe48a" strokeWidth="2.6" strokeLinecap="round">
+            <path d="M262-14v6M262 32v6M236 12h6M282 12h6M244-6l4 4M276 26l4 4M244 30l4-4M276-2l4-4" />
+          </g>
+          <circle cx="262" cy="12" r="13" fill="#ffd45e" />
+          </g>
+          <g className={styles.sceneCloud} fill="#ffffff" opacity=".8">
+            <path d="M206 14q1-8 9-7 3-6 10-4 7 1 7 8 5 1 5 5h-33q-4 0-4-1t6-1Z" />
+          </g>
+          <g className={styles.sceneCloudSlow} fill="#ffffff" opacity=".55">
+            <path d="M306 34q1-6 7-5 2-5 8-3 5 1 5 6 4 1 4 4h-26q-3 0-3-1t5-1Z" />
+          </g>
+          <path d="M150 72Q250 44 360 40V72Z" fill="#8fdcc0" opacity=".45" />
+          <path d="M210 72Q300 50 360 58V72Z" fill="#3aa58a" />
+          <path d="M268 72q22-14 46-14t46 4V72Z" fill="#52b897" />
+          <path fill="#2a7f6b" d="M336 72q-12-24 10-40-4 22-10 40m0-2q-15-6-16-22 14 7 16 22m6-3q-1-19 11-23-2 12-11 23" />
+        </>
+      ) : (
+        <>
+          <g transform={sky}>
+          <circle cx="262" cy="14" r="28" fill="#97e6d8" opacity=".08" />
+          <circle cx="262" cy="14" r="20" fill="#97e6d8" opacity=".1" />
+          <path d="M265 0A15 15 0 1 0 277 20A16 16 0 0 1 265 0Z" fill="#fff2be" />
+          </g>
+          <path className={styles.sceneTwinkle} fill="#bcf6dc" d="m214 10 1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" />
+          <path className={styles.sceneTwinkleLate} fill="#bcf6dc" d="m316 8 1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z" />
+          <path className={styles.sceneTwinkleLate} fill="#bcf6dc" d="m300 44 1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z" />
+          <g fill="#c5ffed">
+            <circle cx="232" cy="6" r="1.2" />
+            <circle cx="236" cy="40" r="1" />
+            <circle cx="340" cy="30" r="1.2" />
+            <circle cx="350" cy="10" r="1" />
+          </g>
+          <path d="M150 72Q250 44 360 40V72Z" fill="#4ab1a3" opacity=".4" />
+          <path d="M210 72Q300 50 360 58V72Z" fill="#117271" />
+          <path d="M268 72q22-14 46-14t46 4V72Z" fill="#1a8780" />
+          <path fill="#084e54" d="M336 72q-12-24 10-40-4 22-10 40m0-2q-15-6-16-22 14 7 16 22m6-3q-1-19 11-23-2 12-11 23" />
+        </>
+      )}
     </svg>
   );
 }
@@ -112,6 +141,8 @@ export function HomeView({
   const theirs = active ? visits.filter((v) => v.personId === active.id) : [];
   const next = nextDose(theirs, taken, now, meals);
   const name = active ? firstName(active.name) : "";
+  // Morning and afternoon doses get the day scene; evening and night the night one.
+  const isDay = !!next && (next.dose.timing === "morning" || next.dose.timing === "afternoon");
   // Unclear names still to compare with the paper: kept in sight on Home, not only on Medicines.
   const toCheck = activeMedicines(theirs, startOfDay(now)).filter(
     ({ medicine }) => medicine.nameStatus === "unclear" && !medicine.checkedAt,
@@ -150,8 +181,12 @@ export function HomeView({
         <div className={styles.homeCare}>
           {next && (
             // Keyed so the next dose replaces this one rather than editing it.
-            <section key={next.dose.key} className={styles.hero} aria-label={t(lang, "nextDose")}>
-              <HeroScene day={next.dose.timing === "morning" || next.dose.timing === "afternoon"} />
+            <section
+              key={next.dose.key}
+              className={isDay ? `${styles.hero} ${styles.heroDay}` : styles.hero}
+              aria-label={t(lang, "nextDose")}
+            >
+              <HeroScene day={isDay} roomy={next.tomorrow} />
               {/* One row: when, then what, at the left; the actions at the right. */}
               <div className={styles.heroText}>
                 <p className={styles.heroEyebrow} lang={htmlLang(lang)}>
