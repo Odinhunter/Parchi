@@ -80,7 +80,7 @@ export function HomeView({
         </button>
       </div>
 
-      <section className={styles.section} aria-labelledby="who-for">
+      <section className={`${styles.section} ${styles.whoFor}`} aria-labelledby="who-for">
         <h2 id="who-for" className={styles.sectionLabel}>
           {t(lang, "whoIsThisFor")}
         </h2>
