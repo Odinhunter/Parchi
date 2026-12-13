@@ -45,6 +45,8 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   await page.getByRole("button", { name: "Medicines", exact: true }).click();
   await expect(page.getByRole("heading", { name: en("tab.medicines"), level: 1 })).toBeVisible();
   const takeButtons = page.getByRole("button", { name: /^Mark as taken: / });
+  // Count only once the whole day's list is drawn.
+  await expect(page.getByText("Amlodipine 5 mg", { exact: true })).toBeVisible();
   const before = await takeButtons.count();
   expect(before).toBeGreaterThan(0);
   await takeButtons.last().click();
@@ -167,12 +169,12 @@ test("Home names whose day it is, keeps an unclear name to check, and a dose mar
   const noErrors = watchForErrors(page);
   await page.goto("/app?sample=1");
   await expect(page.getByRole("heading", { name: "Today’s medicines for Lakshmi" })).toBeVisible();
-  await expect(page.getByText("For Lakshmi · Hand the phone to the doctor", { exact: true })).toBeVisible();
+  await expect(page.getByText("Visit over? Let the doctor record Lakshmi’s plan.", { exact: true })).toBeVisible();
 
   // Switching person changes whose day it is and whose visit gets recorded.
   await page.getByRole("radio", { name: /Ramesh/ }).click();
   await expect(page.getByRole("heading", { name: "Today’s medicines for Ramesh" })).toBeVisible();
-  await expect(page.getByText("For Ramesh · Hand the phone to the doctor", { exact: true })).toBeVisible();
+  await expect(page.getByText("Visit over? Let the doctor record Ramesh’s plan.", { exact: true })).toBeVisible();
   await page.getByRole("radio", { name: /Lakshmi/ }).click();
 
   // Taken, then Undo: the dose comes back as not taken.

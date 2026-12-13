@@ -262,8 +262,8 @@ export function HomeView({
         </span>
         {/* Whose visit this records, so a switch of person is never missed. */}
         <p id="mic-help" className={styles.micHelp}>
-          {/* Whose visit, then what to do, in the same words in every language. */}
-          {active ? `${t(lang, "forPerson", { name })} · ${t(lang, "handToDoctor")}` : t(lang, "handToDoctor")}
+          {/* When to use it, who speaks, and whose record it goes into. */}
+          {active ? t(lang, "recordHint", { name }) : t(lang, "handToDoctor")}
         </p>
         {live && (
           <button type="button" className={styles.linkBtn} onClick={onSample} aria-label={both(lang, "trySample")}>

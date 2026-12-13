@@ -9,6 +9,7 @@
   "strings": {
     "greeting": "হ্যালো, {name}",
     "todayFor": "আজকের {name}-এর ওষুধ",
+    "recordHint": "ভিজিট শেষ? ডাক্তারকে {name}-এর প্ল্যান রেকর্ড করতে দিন।",
     "recordVisit": "রেকর্ড ভিজিট",
     "markTaken": "নেওয়া হয়েছে মার্ক করুন",
     "checkNameOne": "১টি ওষুধের নাম চেক করুন",
