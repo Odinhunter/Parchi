@@ -8,10 +8,10 @@ import { both, Icon, type IconName } from "./ui";
 
 export type Tab = "home" | "today" | "history" | "doctor";
 
-const TABS: Array<{ id: Tab; icon: IconName; label: "tab.home" | "tab.medicines" | "tab.visits" | "tab.doctor" }> = [
+const TABS: Array<{ id: Tab; icon: IconName; label: "tab.home" | "tab.medicines" | "tab.records" | "tab.doctor" }> = [
   { id: "home", icon: "home", label: "tab.home" },
   { id: "today", icon: "pill", label: "tab.medicines" },
-  { id: "history", icon: "visits", label: "tab.visits" },
+  { id: "history", icon: "visits", label: "tab.records" },
   { id: "doctor", icon: "card", label: "tab.doctor" },
 ];
 
@@ -66,7 +66,9 @@ export function TabBar({ lang, current, onSelect }: { lang: LanguageCode; curren
           aria-current={current === tab.id ? "page" : undefined}
           onClick={() => onSelect(tab.id)}
         >
-          <Icon name={tab.icon} size={26} />
+          <span className={styles.tabIcon}>
+            <Icon name={tab.icon} size={23} />
+          </span>
           <span className={styles.tabLabel}>{t(lang, tab.label)}</span>
         </button>
       ))}

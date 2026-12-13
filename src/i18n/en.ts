@@ -9,6 +9,15 @@
 export const en = {
   // Home
   greeting: "Hello, {name}",
+  todayFor: "Today’s medicines for {name}",
+  recordHint: "Capture the summary from your doctor visit",
+  recordVisit: "Record a visit",
+  markTaken: "Mark as taken",
+  checkNameOne: "Check 1 medicine name",
+  checkNames: "Check {n} medicine names",
+  showDoctorCard: "Show doctor card",
+  sampleFamily: "Sample family",
+  "tab.records": "Records",
   handToDoctor: "Hand the phone to the doctor",
   "tab.home": "Home",
   "tab.medicines": "Medicines",
@@ -40,7 +49,8 @@ export const en = {
 
   // Listening
   listening: "Listening…",
-  listeningSteps: "First say who is speaking. Then what is wrong, which medicines, and what to do next.",
+  listeningSteps: "Say who you are, the problem, the medicines and what happens next.",
+  sampleMicOff: "Recorded example · Your mic stays off",
   done: "Done",
   micBlocked: "The microphone is blocked. Allow it in your browser settings and try again.",
 
@@ -71,6 +81,11 @@ export const en = {
 
   // Confirm
   isThisRight: "Is this right?",
+  checkVisitOf: "Check {name}’s visit",
+  hearSummary: "Hear the summary",
+  draftNote: "The visit stays a draft until you confirm.",
+  saveVisit: "Yes, save visit",
+  backHome: "Back home",
   hearAgain: "Hear it again",
   problem: "Problem",
   medicines: "Medicines",
@@ -80,11 +95,11 @@ export const en = {
   pleaseCheck: "Please check",
   missed: "Missed",
   checkedTag: "Checked",
-  checkTitle: "Is this name right?",
-  checkWhy: "The name could not be matched with the prescription. Compare it with the paper.",
+  checkTitle: "Check the medicine name",
+  checkWhy: "The handwriting is unclear. Compare the name from the recording with the paper.",
   checkYes: "Yes, it matches the paper",
   checkLater: "Not sure yet",
-  checkAsk: "If it looks wrong, ask your doctor or chemist before taking it.",
+  checkAsk: "If it looks wrong, ask the doctor or pharmacist to confirm the name before taking it.",
   checkedOn: "You checked this on {date}",
   close: "Close",
   notSaid: "not said",

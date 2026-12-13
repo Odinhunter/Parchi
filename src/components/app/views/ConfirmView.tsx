@@ -64,7 +64,7 @@ export function ConfirmView({
         <div className={styles.section}>
           <div className={styles.headRow}>
             <h1 className={styles.screenTitle}>
-              <L lang={lang} k="isThisRight" big />
+              {person ? <L lang={lang} k="checkVisitOf" vars={{ name: firstName(person.name) }} big /> : <L lang={lang} k="isThisRight" big />}
             </h1>
             <button
               type="button"
@@ -74,11 +74,11 @@ export function ConfirmView({
               lang={htmlLang(lang)}
             >
               <Icon name="speaker" size={22} />
-              {t(lang, "hearAgain")}
+              {t(lang, "hearSummary")}
             </button>
           </div>
           <p className={styles.trust} lang={htmlLang(lang)}>
-            {t(lang, "nothingSaved")}
+            {t(lang, "draftNote")}
           </p>
         </div>
         <p className={styles.meta} lang={htmlLang(lang)}>
@@ -118,7 +118,7 @@ export function ConfirmView({
         )}
         <button type="button" className={styles.primaryBtn} onClick={onYes} disabled={saving} aria-busy={saving}>
           {saving ? <span className={styles.spinner} aria-hidden="true" /> : <Icon name="check" size={28} />}
-          <L lang={lang} k="yesCorrect" big />
+          <L lang={lang} k="saveVisit" big />
         </button>
         <button type="button" className={styles.secondaryBtn} onClick={onChange} disabled={saving}>
           <Icon name="mic" />

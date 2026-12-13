@@ -71,7 +71,7 @@ test("a tap-only health history reaches the doctor card and survives a reload", 
 
   // Everything is on the phone: a reload keeps it.
   await page.reload();
-  await page.getByRole("button", { name: "Doctor card" }).click();
+  await page.getByRole("button", { name: "Doctor card", exact: true }).click();
   await expect(page.getByText("High blood pressure", { exact: true })).toHaveCount(2);
   done();
 });
@@ -80,7 +80,7 @@ test("the sample family is filled in, except Rohan", async ({ page }) => {
   const done = watchForErrors(page);
   await page.goto("/app?sample=1");
   // Lakshmi: her own history, a checked lab report, and her age from her birthday.
-  await page.getByRole("button", { name: "Doctor card" }).click();
+  await page.getByRole("button", { name: "Doctor card", exact: true }).click();
   await expect(page.getByText("58 years · Female")).toBeVisible();
   await expect(page.getByText("No known allergies")).toBeVisible();
   await expect(page.getByText("Caesarean delivery")).toBeVisible();
@@ -105,7 +105,7 @@ test("Ramesh's card shows the family-reported history", async ({ page }) => {
   const done = watchForErrors(page);
   await page.goto("/app?sample=1");
   await page.getByRole("radio", { name: /Ramesh/ }).click();
-  await page.getByRole("button", { name: "Doctor card" }).click();
+  await page.getByRole("button", { name: "Doctor card", exact: true }).click();
   await expect(page.getByText("Allergies: Sulfa drugs (rash)")).toBeVisible();
   await expect(page.getByText(/Health history: family said \(Lakshmi Sharma\)/)).toBeVisible();
   await expect(page.getByText("Cataract operation")).toBeVisible();

@@ -121,13 +121,13 @@
   margin: 0;
   color: var(--c-brand-strong);
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .question {
   margin: 0;
   font-size: var(--t-xl);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   text-wrap: balance;
 }
@@ -144,7 +144,7 @@
   background: transparent;
   color: var(--c-brand-strong);
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
   touch-action: manipulation;
 }
 
@@ -206,7 +206,7 @@
 
 .notedName {
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -306,7 +306,7 @@
   background: var(--c-brand);
   color: var(--c-on-brand);
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
   touch-action: manipulation;
 }
 
@@ -371,7 +371,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  box-shadow: 0 0 0 calc(var(--level, 0) * 18px) rgb(14 124 134 / 0.18);
+  box-shadow: 0 0 0 calc(var(--level, 0) * 18px) rgb(6 109 105 / 0.18);
   opacity: 0;
   transition: box-shadow 90ms linear;
   pointer-events: none;
@@ -396,7 +396,7 @@
 
 @keyframes hx-pulse {
   50% {
-    box-shadow: 0 0 0 10px rgb(14 124 134 / 0.14);
+    box-shadow: 0 0 0 10px rgb(6 109 105 / 0.14);
   }
 }
 
@@ -428,7 +428,7 @@
   background: transparent;
   color: var(--c-brand-strong);
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
   touch-action: manipulation;
 }
 
@@ -458,7 +458,7 @@
   background: transparent;
   color: #9fe3e8;
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
   touch-action: manipulation;
 }
 
@@ -475,7 +475,7 @@
   margin-bottom: var(--s-2);
   padding: 0;
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Intro, emergency and done: one centred column. */
@@ -491,7 +491,7 @@
 .title {
   margin: 0;
   font-size: var(--t-2xl);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
 }
 
@@ -603,7 +603,7 @@
 
 .topicName {
   font-size: var(--t-md);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .topicStatus {
@@ -649,7 +649,7 @@
 
 .kinTitle {
   margin: 0 0 var(--s-1);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--c-ink);
 }
 

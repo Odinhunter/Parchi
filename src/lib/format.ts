@@ -13,6 +13,9 @@ function safeFormat(lang: LanguageCode, options: Intl.DateTimeFormatOptions, ms:
 export const formatDate = (ms: number, lang: LanguageCode) =>
   safeFormat(lang, { day: "numeric", month: "long", year: "numeric" }, ms);
 
+/** A short date for screen headings: "13 Dec". */
+export const formatDay = (ms: number, lang: LanguageCode) => safeFormat(lang, { day: "numeric", month: "short" }, ms);
+
 /**
  * A clock time. English keeps "8:30 am"; every other language says the part of
  * the day in its own words instead of an English AM/PM ("सुबह 8:30", "रात 8:30"),

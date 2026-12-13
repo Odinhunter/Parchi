@@ -1,47 +1,47 @@
 /*
  * Design tokens shared by the landing page, onboarding and the app.
  * The look: a clean health app played straight (see DESIGN.md).
- * 1rem = 18px (set on html in globals.css) so body text is 18px for older eyes.
+ * 1rem = 16px (set on html in globals.css); the type scale follows the design review.
  */
 :root {
   color-scheme: light;
 
   /* Colour roles */
   --c-bg: #ffffff;
-  --c-surface: #f1f5f9;
-  --c-surface-2: #e2e8f0;
-  --c-line: #e2e8f0;
-  --c-line-strong: #cbd5e1;
-  --c-ink: #0f172a;
-  --c-ink-2: #475569;
-  --c-ink-3: #5a6578;
-  --c-brand: #0e7c86;
-  --c-brand-strong: #0a5f67;
-  --c-brand-soft: #e3f3f4;
+  --c-surface: #f6f9f8;
+  --c-surface-2: #e6eeec;
+  --c-line: #dbe6e5;
+  --c-line-strong: #b5cecb;
+  --c-ink: #142f36;
+  --c-ink-2: #536971;
+  --c-ink-3: #5c7178;
+  --c-brand: #066d69;
+  --c-brand-strong: #095953;
+  --c-brand-soft: #e0f3ef;
   --c-on-brand: #ffffff;
-  --c-warn: #b45309;
-  --c-warn-ink: #78350f;
-  --c-warn-soft: #fef3c7;
+  --c-warn: #8b490a;
+  --c-warn-ink: #8b490a;
+  --c-warn-soft: #fff3dc;
   --c-danger: #b91c1c;
   --c-danger-soft: #fee2e2;
   /* Done and saved use the brand teal: the world has teal, amber for doubt, red for errors. */
-  --c-ok: #0a5f67;
-  --c-ok-soft: #e3f3f4;
-  --c-focus: #0e7c86;
+  --c-ok: #095953;
+  --c-ok-soft: #e0f3ef;
+  --c-focus: #4494ed;
 
   /* The calm dark stage while the app listens */
-  --c-stage: #0b2a30;
-  --c-stage-2: #123b42;
-  --c-stage-ink: #e3f3f4;
-  --c-stage-ink-2: #a7c9cc;
+  --c-stage: #0b333a;
+  --c-stage-2: #18464d;
+  --c-stage-ink: #ffffff;
+  --c-stage-ink-2: #cae6e5;
 
   /* One fixed colour per family member */
-  --tone-0: #0e7c86;
-  --tone-0-soft: #e3f3f4;
-  --tone-1: #1d4ed8;
-  --tone-1-soft: #e0e9fd;
-  --tone-2: #be185d;
-  --tone-2-soft: #fce7f1;
+  --tone-0: #066d69;
+  --tone-0-soft: #e0f3ef;
+  --tone-1: #435d9e;
+  --tone-1-soft: #eaf0fd;
+  --tone-2: #6c54a1;
+  --tone-2-soft: #efebfb;
   --tone-3: #4d7c0f;
   --tone-3-soft: #ecf5dd;
 
@@ -70,21 +70,24 @@
   --time-night-soft: #eef0fe;
   --time-night-line: #cfd5fb;
 
-  /* Type: Noto Sans covers every script the app speaks */
-  --font: var(--font-latin), var(--font-devanagari), var(--font-bengali), var(--font-tamil), var(--font-telugu),
-    var(--font-oriya), var(--font-gujarati), system-ui, sans-serif;
-  --t-xs: 0.7778rem; /* 14px */
-  --t-sm: 0.8889rem; /* 16px */
-  --t-md: 1rem; /* 18px */
-  --t-lg: 1.2222rem; /* 22px */
-  --t-xl: 1.5556rem; /* 28px */
-  --t-2xl: 2rem; /* 36px */
+  /* Type: the phone's own UI font for Latin text (as in the design review);
+     Noto Sans for the Indian scripts the system font may lack. */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, var(--font-devanagari), var(--font-bengali), var(--font-tamil), var(--font-telugu),
+    var(--font-oriya), var(--font-gujarati), var(--font-latin), sans-serif;
+  --t-xs: 0.8125rem; /* 13px */
+  --t-sm: 0.9375rem; /* 15px */
+  --t-md: 1.0625rem; /* 17px */
+  --t-lg: 1.25rem; /* 20px */
+  --t-xl: 1.625rem; /* 26px */
+  --t-2xl: 2rem; /* 32px */
   --t-display: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
   /* Medicine names: one size in every list and card, one larger size for the next dose */
-  --t-med: 1.2222rem; /* 22px */
-  --t-med-lead: 1.7778rem; /* 32px */
-  --t-med-detail: 0.8889rem; /* 16px: strength, time, heard-as */
+  --t-med: 1.0625rem; /* 17px */
+  --t-med-lead: 1.5rem; /* 24px */
+  --t-med-detail: 0.875rem; /* 14px: strength, time, heard-as */
   --lh-tight: 1.2;
+  /* Headings: tight tracking instead of extra weight */
+  --track-tight: -0.03em;
   --lh-body: 1.45;
 
   /* Space: a 4px step */
@@ -100,13 +103,13 @@
   --s-10: 80px;
 
   --r-sm: 10px;
-  --r-md: 16px;
-  --r-lg: 24px;
+  --r-md: 15px;
+  --r-lg: 19px;
   --r-pill: 999px;
 
-  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 4px 12px rgb(15 23 42 / 0.06);
+  --shadow-1: 0 3px 6px rgb(22 55 49 / 0.02);
   --shadow-2: 0 2px 6px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.12);
-  --shadow-brand: 0 6px 16px rgb(14 124 134 / 0.28), 0 18px 40px rgb(14 124 134 / 0.18);
+  --shadow-brand: 0 8px 18px -12px rgb(16 77 83 / 0.64);
 
   /* Front page container: one column of 1200px with equal margins */
   --l-wrap: 1200px;
@@ -131,8 +134,8 @@
   --control-w: 1.5px; /* outlines of buttons, chips and inputs */
 
   /* Big targets for older hands */
-  --touch: 56px;
-  --touch-sm: 48px;
+  --touch: 52px;
+  --touch-sm: 44px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
