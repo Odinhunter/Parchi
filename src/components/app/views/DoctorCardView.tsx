@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { cardHistory, GAP_WORD } from "@/lib/background/card";
 import { holderRole } from "@/lib/relations";
 import type { KinLine } from "@/lib/background/kin";
@@ -15,6 +15,8 @@ import { withBase } from "@/lib/base-path";
 import { medicineLabel, nameCheck, paperReading, sortPapers } from "@/lib/papers/check";
 import type { Paper, PaperKind } from "@/lib/papers/schema";
 import { PaperImage } from "../papers/PaperImage";
+import { useTrends } from "../labs/useTrends";
+import { CARD_TREND_LIMIT, cardTrends, foldablePapers } from "@/lib/labs/card";
 
 /**
  * One screen for the next doctor. Always in English, whatever language the
@@ -96,6 +98,16 @@ export function DoctorCardView({
   const reports = sortPapers(papers.filter((p) => p.status === "confirmed"));
   const unchecked = papers.filter((p) => p.status !== "confirmed").length;
   const [paperShown, setPaperShown] = useState<string | null>(null);
+  // Tests across reports. The card shows at once; these lines join when the matcher has loaded.
+  const trends = useTrends(papers, person?.id ?? null);
+  const trendLines = useMemo(() => (trends ? cardTrends(trends.series) : []), [trends]);
+  const [allTrends, setAllTrends] = useState(false);
+  const [allReports, setAllReports] = useState(false);
+  const shownTrends = allTrends ? trendLines : trendLines.slice(0, CARD_TREND_LIMIT);
+  // Older test reports already wholly on the trend lines are folded away, so the card stays short
+  // without hiding anything: any paper with something more on it stays.
+  const folded = useMemo(() => (trends ? foldablePapers(reports, trends.series, person?.name ?? null) : new Set<string>()), [trends, reports, person?.name]);
+  const shownReports = allReports ? reports : reports.filter((p) => !folded.has(p.id));
   // The phone holder answering for someone else: say who they are to the patient.
   const role = holder && person && holder.id !== person.id ? holderRole(person, holder.sex) : null;
   const sameFirst = (a: string, b: string) => a.trim().split(/\s+/)[0].toLowerCase() === b.trim().split(/\s+/)[0].toLowerCase();
@@ -231,8 +243,32 @@ export function DoctorCardView({
             From reports
           </H>
           <p className={styles.dcSource}>Read by machine from photos the family checked. See the original.</p>
+          {trendLines.length > 0 && (
+            <div className={styles.dcTrends}>
+              <p className={styles.dcTrendsTitle}>Over time (high and low as printed on each report)</p>
+              <ul className={styles.dcList}>
+                {shownTrends.map((tr) => (
+                  <li key={tr.key} className={`${styles.dcNote} ${styles.dcTrend}`}>
+                    <span className={styles.dcMedName}>{tr.title}</span>
+                    <span className={styles.dcTrendLine}>{tr.line}</span>
+                    {tr.printedAs && <span className={styles.dcMedDetail}>Printed as: {tr.printedAs}</span>}
+                    {tr.notOnLine > 0 && (
+                      <span className={styles.dcMedDetail}>
+                        {tr.notOnLine} more {tr.notOnLine === 1 ? "result" : "results"} in another unit or not a number, see the reports
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {!allTrends && trendLines.length > CARD_TREND_LIMIT && (
+                <button type="button" className={styles.ghostBtn} onClick={() => setAllTrends(true)}>
+                  Show all {trendLines.length} tests over time
+                </button>
+              )}
+            </div>
+          )}
           <ul className={styles.dcList}>
-            {reports.map((paper) => {
+            {shownReports.map((paper) => {
               const r = paperReading(paper);
               const date = paper.date ?? r?.date ?? null;
               const name = r?.patientName ?? null;
@@ -279,6 +315,11 @@ export function DoctorCardView({
               );
             })}
           </ul>
+          {shownReports.length < reports.length && (
+            <button type="button" className={styles.ghostBtn} onClick={() => setAllReports(true)}>
+              Show {reports.length - shownReports.length} older {reports.length - shownReports.length === 1 ? "report" : "reports"}, already in the lines above
+            </button>
+          )}
           {unchecked > 0 && (
             <p className={styles.dcMuted}>
               {unchecked} more {unchecked === 1 ? "paper" : "papers"} not yet checked by the family

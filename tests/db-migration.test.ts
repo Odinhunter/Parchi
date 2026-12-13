@@ -122,7 +122,7 @@ describe("the family profile", () => {
     await addSampleFamily("en-IN");
     expect(await db.loadPeople()).toHaveLength(4);
     expect(await db.loadBackgrounds()).toHaveLength(3);
-    expect(await db.loadPapers()).toHaveLength(2);
+    expect(await db.loadPapers()).toHaveLength(4); // Ramesh's report and Lakshmi's three
     expect((await db.loadSettings()).language).toBe("en-IN");
     // One phone, one language: the whole sample family uses the phone's language.
     expect((await db.loadPeople()).every((p) => p.language === "en-IN")).toBe(true);

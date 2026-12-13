@@ -29,6 +29,9 @@ import { BackgroundHub } from "./interview/BackgroundHub";
 import { InterviewFlow } from "./interview/InterviewFlow";
 import { PapersView } from "./papers/PapersView";
 import { PaperView } from "./papers/PaperView";
+import { TestsView } from "./labs/TestsView";
+import { TestView } from "./labs/TestView";
+import { checkedTestPapers } from "./labs/useTrends";
 import type { AddProblem } from "./papers/usePapers";
 import { addSuggestion } from "@/lib/papers/check";
 import type { Paper } from "@/lib/papers/schema";
@@ -80,9 +83,12 @@ type View =
   /** One person's health history, and the interview that fills it. */
   | { name: "background"; personId: string; from: "home" | "settings" }
   | { name: "interview"; personId: string; only: Topic | null }
-  /** One person's old papers, and one paper. */
+  /** One person's old papers, and one paper (back: where Back goes, when not the list). */
   | { name: "papers"; personId: string }
-  | { name: "paper"; personId: string; paperId: string };
+  | { name: "paper"; personId: string; paperId: string; back?: View }
+  /** One person's tests over time, and one test; back: the screen they came from. */
+  | { name: "tests"; personId: string; back: View }
+  | { name: "test"; personId: string; testKey: string; back: View };
 
 /** edit: a row added, removed or changed in place; person: another person's card. */
 type Motion = "push" | "pop" | "fade" | "edit" | "none";
@@ -649,7 +655,9 @@ export default function VoiceApp() {
             : view.name === "papers"
               ? { name: "background", personId: view.personId, from: "home" }
               : view.name === "paper"
-                ? { name: "papers", personId: view.personId }
+                ? (view.back ?? { name: "papers", personId: view.personId })
+                : view.name === "tests" || view.name === "test"
+                  ? view.back
             : ["settings", "photo", "confirm", "retry", "problem"].includes(view.name)
             ? "home"
             : null;
@@ -841,6 +849,8 @@ export default function VoiceApp() {
           lang={screenLang}
           visits={personVisits}
           onOpen={(id) => go({ name: "summary", visitId: id, justSaved: false })}
+          testReports={activePerson ? checkedTestPapers(data.papers, activePerson.id) : 0}
+          onTests={() => activePerson && go({ name: "tests", personId: activePerson.id, back: { name: "history" } })}
         />
       );
       break;
@@ -955,6 +965,8 @@ export default function VoiceApp() {
             return { added, problems };
           }}
           onOpen={(paperId) => go({ name: "paper", personId: who.id, paperId })}
+          testReports={checkedTestPapers(data.papers, who.id)}
+          onTests={() => go({ name: "tests", personId: who.id, back: view })}
         />
       ) : null;
       break;
@@ -978,6 +990,7 @@ export default function VoiceApp() {
             }}
             onRetry={() => void data.retry(paper.id)}
             onConfirm={(kind, date) => void data.confirm(paper.id, kind, date)}
+            onTests={checkedTestPapers(data.papers, who.id) >= 2 ? () => go({ name: "tests", personId: who.id, back: view }) : null}
             onDelete={async () => {
               await data.removePaper(paper.id);
               go({ name: "papers", personId: who.id }, "pop");
@@ -988,6 +1001,38 @@ export default function VoiceApp() {
             }}
           />
         ) : null;
+      break;
+    }
+    case "tests": {
+      const who = personFor(view.personId);
+      title = t(screenLang, "lab.title");
+      content = who ? (
+        <TestsView
+          lang={uiLang}
+          person={who}
+          papers={data.papers}
+          onOpenTest={(testKey) => go({ name: "test", personId: who.id, testKey, back: view })}
+          onOpenPaper={(paperId) => go({ name: "paper", personId: who.id, paperId, back: view })}
+        />
+      ) : null;
+      break;
+    }
+    case "test": {
+      const who = personFor(view.personId);
+      title = t(screenLang, "lab.title");
+      content = who ? (
+        <TestView
+          key={view.testKey}
+          lang={uiLang}
+          person={who}
+          papers={data.papers}
+          visits={visits}
+          testKey={view.testKey}
+          // Another test in the group replaces this one, so Back still goes to the list.
+          onOpenTest={(testKey) => go({ name: "test", personId: who.id, testKey, back: view.back }, "fade")}
+          onOpenPaper={(paperId) => go({ name: "paper", personId: who.id, paperId, back: view })}
+        />
+      ) : null;
       break;
     }
     case "settings":

@@ -1,0 +1,243 @@
+/* Tests over time: lab results from checked papers, by test. */
+
+.intro,
+.note {
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: var(--t-md);
+  line-height: var(--lh-body);
+}
+
+.small {
+  margin: 0;
+  color: var(--c-ink-3);
+  font-size: var(--t-sm);
+  line-height: var(--lh-body);
+}
+
+.groupTitle {
+  margin: 0;
+  color: var(--c-ink);
+  font-size: var(--t-md);
+  font-weight: 600;
+}
+
+/* A test row: name on the first line, the latest result under it. */
+.rowValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s-2);
+  color: var(--c-ink);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowValue strong {
+  font-weight: 600;
+}
+
+.level {
+  padding: 1px var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--c-warn-soft);
+  color: var(--c-warn-ink);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.meta {
+  color: var(--c-ink-3);
+  font-size: var(--t-sm);
+}
+
+/* One test: its name and unit, then the chart and the results. */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.name {
+  margin: 0;
+  color: var(--c-ink);
+  font-size: var(--t-lg);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+
+.direction {
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: var(--t-md);
+}
+
+.range {
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+}
+
+/* A result row: the date and value, and what the paper said. */
+.result {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: var(--row-min);
+  padding: var(--row-py) var(--row-px);
+  border: 0;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.result:active {
+  background: var(--c-surface);
+}
+
+.resultText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.resultDate {
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.resultValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s-2);
+  font-size: var(--t-lg);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.resultUnit {
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.resultNote {
+  color: var(--c-ink-3);
+  font-size: var(--t-sm);
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--c-ink-3);
+}
+
+/* ---------- Chart ---------- */
+.chart {
+  padding: var(--s-2) 0 0;
+  border: var(--line-w) solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-bg);
+}
+
+.chartSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The range printed on every report: shown as the paper's, in a quiet tint (never "normal" green). */
+.band {
+  fill: var(--c-surface-2);
+}
+
+.grid {
+  stroke: var(--c-line);
+  stroke-width: 1;
+}
+
+.axis {
+  stroke: var(--c-line-strong);
+  stroke-width: 1;
+}
+
+.tick {
+  fill: var(--c-ink-3);
+  font-family: var(--font);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  fill: none;
+  stroke: var(--c-ink-3);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* Colour only from the paper's own high/low, never from a value going up. */
+.dot,
+.dotFlag {
+  stroke: var(--c-bg);
+  stroke-width: 2;
+}
+
+.dot {
+  fill: var(--c-ink-2);
+}
+
+.dotFlag {
+  fill: var(--c-warn);
+}
+
+.dotLabel {
+  fill: var(--c-ink);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tap {
+  fill: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Medicines saved over the same time ---------- */
+.meds {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: var(--line-w) solid var(--c-line);
+  border-radius: var(--r-lg);
+  list-style: none;
+}
+
+.med {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-3) var(--s-5);
+}
+
+.med + .med {
+  border-top: 1px solid var(--c-line);
+}
+
+.medName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--c-ink);
+  font-weight: 600;
+}

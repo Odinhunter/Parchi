@@ -27,6 +27,8 @@ export function PapersView({
   memoryOnly,
   onAdd,
   onOpen,
+  testReports = 0,
+  onTests,
 }: {
   lang: LanguageCode;
   person: Person;
@@ -36,6 +38,9 @@ export function PapersView({
   /** Saves the photos; returns the problems (if any) and the papers added. */
   onAdd: (files: File[]) => Promise<{ added: Paper[]; problems: AddProblem[] }>;
   onOpen: (paperId: string) => void;
+  /** Checked papers with test results; with any, a row opens their tests over time. */
+  testReports?: number;
+  onTests?: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<AddProblem | null>(null);
@@ -56,6 +61,16 @@ export function PapersView({
   return (
     <div className={appStyles.body} lang={htmlLang(lang)}>
       <p className={styles.intro}>{t(lang, "pp.intro")}</p>
+
+      {testReports > 0 && onTests && (
+        <button type="button" className={appStyles.historyRow} onClick={onTests}>
+          <span className={appStyles.historyText}>
+            <span className={appStyles.historyName}>{t(lang, "lab.row")}</span>
+            <span className={appStyles.historySub}>{testReports === 1 ? t(lang, "lab.rowNoteOne") : t(lang, "lab.rowNote", { n: testReports })}</span>
+          </span>
+          <Icon name="chevron" size={20} />
+        </button>
+      )}
 
       <div className={styles.addRow}>
         <label className={busy ? `${styles.addBtn} ${styles.addBusy}` : styles.addBtn}>

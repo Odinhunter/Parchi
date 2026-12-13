@@ -1,0 +1,506 @@
+[
+ {
+  "name": "Hemoglobin",
+  "unit": "g/dL",
+  "status": "sure",
+  "test": "Hemoglobin"
+ },
+ {
+  "name": "Packed Cell Volume (PCV)",
+  "unit": "%",
+  "status": "sure",
+  "test": "Hematocrit"
+ },
+ {
+  "name": "RBC Count",
+  "unit": "mill/mm3",
+  "status": "sure",
+  "test": "Red Blood Cell Count"
+ },
+ {
+  "name": "MCV",
+  "unit": "fL",
+  "status": "sure",
+  "test": "Mean Corpuscular Volume"
+ },
+ {
+  "name": "MCH",
+  "unit": "pg",
+  "status": "sure",
+  "test": "Mean Corpuscular Hemoglobin"
+ },
+ {
+  "name": "MCHC",
+  "unit": "g/dL",
+  "status": "sure",
+  "test": "MCH Concentration"
+ },
+ {
+  "name": "Red Cell Distribution Width (RDW)",
+  "unit": "%",
+  "status": "sure",
+  "test": "Red Cell Distribution Width"
+ },
+ {
+  "name": "Total Leukocyte Count (TLC)",
+  "unit": "thou/mm3",
+  "status": "sure",
+  "test": "White Blood Cell Count"
+ },
+ {
+  "name": "Segmented Neutrophils",
+  "unit": "%",
+  "status": "sure",
+  "test": "Neutrophils"
+ },
+ {
+  "name": "Lymphocytes",
+  "unit": "%",
+  "status": "sure",
+  "test": "Lymphocytes"
+ },
+ {
+  "name": "Monocytes",
+  "unit": "%",
+  "status": "sure",
+  "test": "Monocytes"
+ },
+ {
+  "name": "Eosinophils",
+  "unit": "%",
+  "status": "sure",
+  "test": "Eosinophils"
+ },
+ {
+  "name": "Basophils",
+  "unit": "%",
+  "status": "sure",
+  "test": "Basophils"
+ },
+ {
+  "name": "Neutrophils",
+  "unit": "thou/mm3",
+  "status": "unsure",
+  "test": null
+ },
+ {
+  "name": "Lymphocytes",
+  "unit": "thou/mm3",
+  "status": "unsure",
+  "test": null
+ },
+ {
+  "name": "Monocytes",
+  "unit": "thou/mm3",
+  "status": "none",
+  "test": null
+ },
+ {
+  "name": "Eosinophils",
+  "unit": "thou/mm3",
+  "status": "unsure",
+  "test": null
+ },
+ {
+  "name": "Basophils",
+  "unit": "thou/mm3",
+  "status": "none",
+  "test": null
+ },
+ {
+  "name": "Platelet Count",
+  "unit": "thou/mm3",
+  "status": "sure",
+  "test": "Platelet Count"
+ },
+ {
+  "name": "Mean Platelet Volume",
+  "unit": "fL",
+  "status": "sure",
+  "test": "Mean Platelet Volume"
+ },
+ {
+  "name": "TOTAL TRIIODOTHYRONINE (T3)",
+  "unit": "ng/dl",
+  "status": "sure",
+  "test": "Total T3"
+ },
+ {
+  "name": "TOTAL THYROXINE (T4)",
+  "unit": "µg/dl",
+  "status": "sure",
+  "test": "Total T4"
+ },
+ {
+  "name": "THYROID STIMULATING HORMONE (TSH)",
+  "unit": "µIU/ml",
+  "status": "sure",
+  "test": "Thyroid Stimulating Hormone"
+ },
+ {
+  "name": "SGPT (ALT) - serum",
+  "unit": "U/L",
+  "status": "sure",
+  "test": "Alanine Aminotransferase"
+ },
+ {
+  "name": "SGOT (AST) - serum",
+  "unit": "U/L",
+  "status": "sure",
+  "test": "Aspartate Aminotransferase"
+ },
+ {
+  "name": "Albumin - serum",
+  "unit": "g/dL",
+  "status": "sure",
+  "test": "Albumin"
+ },
+ {
+  "name": "Alkaline Phosphatase - serum",
+  "unit": "U/L",
+  "status": "unsure",
+  "test": null
+ },
+ {
+  "name": "Bilirubin Direct - serum",
+  "unit": "mg/dL",
+  "status": "sure",
+  "test": "Direct Bilirubin"
+ },
+ {
+  "name": "Bilirubin Indirect - serum",
+  "unit": "mg/dL",
+  "status": "sure",
+  "test": "Indirect Bilirubin"
+ },
+ {
+  "name": "Bilirubin Total - serum",
+  "unit": "mg/dL",
+  "status": "sure",
+  "test": "Total Bilirubin"
+ },
+ {
+  "name": "Protein Total - serum",
+  "unit": "g/dL",
+  "status": "unsure",
+  "test": null
+ },
+ {
+  "name": "GGTP - Gamma GT - serum",
+  "unit": "U/L",
+  "status": "sure",
+  "test": "Gamma-Glutamyl Transferase"
+ },
+ {
+  "name": "Globulin",
+  "unit": "g/dL",
+  "status": "sure",
+  "test": "Globulin"
+ },
+ {
+  "name": "Serum Urea",
+  "unit": "mg/dl",
+  "status": "sure",
+  "test": "Blood Urea"
+ },
+ {
+  "name": "BUN",
+  "unit": "mg/dl",
+  "status": "sure",
+  "test": "Blood Urea Nitrogen"
+ },
+ {
+  "name": "Serum Creatinine",
+  "unit": "mg/dl",
+  "status": "sure",
+  "test": "Creatinine"
+ },
+ {
+  "name": "Serum Uric acid",
+  "unit": "mg/dl",
+  "status": "sure",
+  "test": "Uric Acid"
+ },
+ {
+  "name": "Sr. PHOSPHORUS",
+  "unit": "mg/dl",
+  "status": "sure",
+  "test": "Phosphorus"
+ },
+ {
+  "name": "Chloride serum",
+  "unit": "mmol/L",
+  "status": "sure",
+  "test": "Chloride"
+ },
+ {
+  "name": "Potassium serum",
+  "unit": "mmol/L",
+  "status": "sure",
+  "test": "Potassium"
+ },
+ {
+  "name": "Sodium serum",
+  "unit": "mmol/L",
+  "status": "sure",
+  "test": "Sodium"
+ },
+ {
+  "name": "Total Cholesterol - serum",
+  "unit": "mg/dl",
+  "status": "sure",
+  "test": "Total Cholesterol"
+ },
+ {
+  "name": "HDL Cholesterol -serum",
+  "unit": "mg/dl",
+  "status": "sure",
+  "test": "HDL Cholesterol"
+ },
+ {
+  "name": "LDL Cholesterol -serum",
+  "unit": "mg/dL",
+  "status": "sure",
+  "test": "LDL Cholesterol"
+ },
+ {
+  "name": "VLDL Cholesterol -serum",
+  "unit": "mg/dl",
+  "status": "sure",
+  "test": "VLDL Cholesterol"
+ },
+ {
+  "name": "Non HDL Cholesterolserum",
+  "unit": "mg/dl",
+  "status": "sure",
+  "test": "Non-HDL Cholesterol"
+ },
+ {
+  "name": "Triglycerides - serum",
+  "unit": "mg/dl",
+  "status": "sure",
+  "test": "Triglycerides"
+ },
+ {
+  "name": "Glucose Fasting (Plasma)",
+  "unit": "mg/dl",
+  "status": "unsure",
+  "test": null
+ },
+ {
+  "name": "HbA1c",
+  "unit": "%",
+  "status": "sure",
+  "test": "HbA1c"
+ },
+ {
+  "name": "CRP Quantification",
+  "unit": "mg/L",
+  "status": "sure",
+  "test": "C-Reactive Protein"
+ },
+ {
+  "name": "Haemoglobin",
+  "unit": "gm/dl",
+  "status": "sure",
+  "test": "Hemoglobin"
+ },
+ {
+  "name": "Haematocrit/Packed Cell Volume",
+  "unit": "%",
+  "status": "sure",
+  "test": "Hematocrit"
+ },
+ {
+  "name": "Total WBC Count",
+  "unit": "10^3 / uL",
+  "status": "none",
+  "test": null
+ },
+ {
+  "name": "RBC Count",
+  "unit": "10^6 / uL",
+  "status": "sure",
+  "test": "Red Blood Cell Count"
+ },
+ {
+  "name": "Platelet Count",
+  "unit": "10^3 / uL",
+  "status": "sure",
+  "test": "Platelet Count"
+ },
+ {
+  "name": "PDW",
+  "unit": "um^3",
+  "status": "sure",
+  "test": "Platelet Distribution Width"
+ },
+ {
+  "name": "MPV",
+  "unit": "fL",
+  "status": "sure",
+  "test": "Mean Platelet Volume"
+ },
+ {
+  "name": "Platelet Crit (PCT)",
+  "unit": "%",
+  "status": "sure",
+  "test": "Plateletcrit"
+ },
+ {
+  "name": "MCHC",
+  "unit": "gm/dl",
+  "status": "sure",
+  "test": "MCH Concentration"
+ },
+ {
+  "name": "MCH",
+  "unit": "pg",
+  "status": "sure",
+  "test": "Mean Corpuscular Hemoglobin"
+ },
+ {
+  "name": "MCV",
+  "unit": "fL",
+  "status": "sure",
+  "test": "Mean Corpuscular Volume"
+ },
+ {
+  "name": "RDW-CV",
+  "unit": "%",
+  "status": "sure",
+  "test": "Red Cell Distribution Width"
+ },
+ {
+  "name": "RDW-SD",
+  "unit": "fL",
+  "status": "sure",
+  "test": "Red Cell Distribution Width (SD)"
+ },
+ {
+  "name": "Neutrophils",
+  "unit": "%",
+  "status": "sure",
+  "test": "Neutrophils"
+ },
+ {
+  "name": "Lymphocytes",
+  "unit": "%",
+  "status": "sure",
+  "test": "Lymphocytes"
+ },
+ {
+  "name": "Monocytes",
+  "unit": "%",
+  "status": "sure",
+  "test": "Monocytes"
+ },
+ {
+  "name": "Eosinophil",
+  "unit": "%",
+  "status": "sure",
+  "test": "Eosinophils"
+ },
+ {
+  "name": "Basophils",
+  "unit": "%",
+  "status": "sure",
+  "test": "Basophils"
+ },
+ {
+  "name": "Absolute Neutrophils Count",
+  "unit": "10^3/uL",
+  "status": "sure",
+  "test": "Absolute Neutrophil Count"
+ },
+ {
+  "name": "Absolute Lymphocyte Count",
+  "unit": "10^3/uL",
+  "status": "sure",
+  "test": "Absolute Lymphocyte Count"
+ },
+ {
+  "name": "Absolute Eosinophil Count",
+  "unit": "10^3/uL",
+  "status": "sure",
+  "test": "Absolute Eosinophil Count"
+ },
+ {
+  "name": "THYROID STIMULATING HORMONE (TSH)",
+  "unit": "µIU/mL",
+  "status": "sure",
+  "test": "Thyroid Stimulating Hormone"
+ },
+ {
+  "name": "TOTAL TRIIODOTHYRONINE (T3)",
+  "unit": "ng/mL",
+  "status": "sure",
+  "test": "Total T3"
+ },
+ {
+  "name": "TOTAL THYROXINE (T4)",
+  "unit": "µg/dL",
+  "status": "sure",
+  "test": "Total T4"
+ },
+ {
+  "name": "URINE MICROALBUMIN (Spot)",
+  "unit": "mg/dl",
+  "status": "unsure",
+  "test": null
+ },
+ {
+  "name": "Urobilinogen",
+  "unit": "mg/dL",
+  "status": "unsure",
+  "test": null
+ },
+ {
+  "name": "Glucose, Fasting",
+  "unit": "mg/dL",
+  "status": "sure",
+  "test": "Fasting Blood Glucose"
+ },
+ {
+  "name": "Glucose (PP)",
+  "unit": "mg/dl",
+  "status": "sure",
+  "test": "Postprandial Blood Glucose"
+ },
+ {
+  "name": "Cholesterol, Total",
+  "unit": "mg/dL",
+  "status": "sure",
+  "test": "Total Cholesterol"
+ },
+ {
+  "name": "Vitamin D, 25-Hydroxy",
+  "unit": "ng/ml",
+  "status": "sure",
+  "test": "Vitamin D (25-OH)"
+ },
+ {
+  "name": "Urea",
+  "unit": "mg/dl",
+  "status": "sure",
+  "test": "Blood Urea"
+ },
+ {
+  "name": "Glucose",
+  "unit": "mg/dl",
+  "status": "unsure",
+  "test": null
+ },
+ {
+  "name": "Blood Sugar",
+  "unit": "mg/dl",
+  "status": "none",
+  "test": null
+ },
+ {
+  "name": "Sugar",
+  "unit": "mg/dl",
+  "status": "unsure",
+  "test": null
+ }
+]

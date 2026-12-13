@@ -92,6 +92,7 @@ export function PaperView({
   onConfirm,
   onDelete,
   onAddToHistory,
+  onTests = null,
 }: {
   lang: LanguageCode;
   person: Person;
@@ -103,6 +104,8 @@ export function PaperView({
   onConfirm: (kind: PaperKind, date: string | null) => void;
   onDelete: () => void;
   onAddToHistory: (item: BackgroundItem) => void;
+  /** Opens this person's tests over time (when they have two or more checked reports). */
+  onTests?: (() => void) | null;
 }) {
   const reading = paperReading(paper);
   const [kindEdit, setKind] = useState<PaperKind | null>(null);
@@ -240,6 +243,12 @@ export function PaperView({
           {(paper.status === "read" || changed) && (
             <button type="button" className={appStyles.primaryBtn} onClick={() => onConfirm(kind, date)}>
               {paper.status === "read" ? t(lang, "pp.confirm", { name }) : t(lang, "pp.saveChanges")}
+            </button>
+          )}
+
+          {paper.status === "confirmed" && !changed && reading.tests.length > 0 && onTests && (
+            <button type="button" className={appStyles.secondaryBtn} onClick={onTests}>
+              {t(lang, "lab.seeAll", { name })}
             </button>
           )}
 

@@ -41,7 +41,7 @@ export async function addSampleFamily(uiLanguage: LanguageCode): Promise<void> {
   // The sample health histories, unless one is already there for that person.
   const savedHistories = new Set((await db.loadBackgrounds()).map((b) => b.personId));
   for (const history of sampleBackgrounds(Date.now())) if (!savedHistories.has(history.personId)) await db.saveBackground(history);
-  // Ramesh's sample lab report, unless it is already there.
+  // The sample lab reports (Ramesh's and Lakshmi's), each unless it is already there.
   const savedPapers = new Set((await db.loadPapers()).map((p) => p.id));
   for (const paper of samplePapers(Date.now())) if (!savedPapers.has(paper.id)) await db.savePaper(paper);
   const settings = await db.loadSettings();
