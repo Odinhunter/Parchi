@@ -2910,3 +2910,14 @@ button.openCheck {
     animation: none;
   }
 }
+
+/* Narrow phones: the name gets the room, and the sun or moon beside Taken steps aside. */
+@media (max-width: 380px) {
+  .heroName {
+    font-size: var(--t-md);
+  }
+
+  .sceneSkyTight {
+    display: none;
+  }
+}

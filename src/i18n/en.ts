@@ -11,7 +11,6 @@ export const en = {
   greeting: "Hello, {name}",
   dayOf: "{name}’s day",
   recordVisit: "Record a visit",
-  doctorSpeaksFor: "Doctor speaks for {name}",
   markTaken: "Mark as taken",
   checkNameOne: "Check 1 medicine name",
   checkNames: "Check {n} medicine names",

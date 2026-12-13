@@ -10,7 +10,6 @@
     "greeting": "నమస్కారం, {name}",
     "dayOf": "{name} రోజు",
     "recordVisit": "విజిట్ రికార్డ్ చేయండి",
-    "doctorSpeaksFor": "డాక్టర్ {name} తరపున మాట్లాడతారు",
     "markTaken": "తీసుకున్నట్లు మార్క్ చేయండి",
     "checkNameOne": "1 మందు పేరును చెక్ చేయండి",
     "checkNames": "{n} మందు పేర్లను చెక్ చేయండి",

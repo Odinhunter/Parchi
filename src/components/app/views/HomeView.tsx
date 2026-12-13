@@ -22,7 +22,7 @@ function HeroScene({ day, roomy }: { day: boolean; roomy: boolean }) {
     <svg className={styles.heroScene} viewBox="0 0 360 72" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
       {day ? (
         <>
-          <g transform={sky}>
+          <g transform={sky} className={roomy ? undefined : styles.sceneSkyTight}>
           <circle cx="262" cy="12" r="30" fill="#fff6c9" opacity=".13" />
           <circle cx="262" cy="12" r="21" fill="#fff6c9" opacity=".2" />
           <g className={styles.sceneRays} stroke="#ffe48a" strokeWidth="2.6" strokeLinecap="round">
@@ -43,7 +43,7 @@ function HeroScene({ day, roomy }: { day: boolean; roomy: boolean }) {
         </>
       ) : (
         <>
-          <g transform={sky}>
+          <g transform={sky} className={roomy ? undefined : styles.sceneSkyTight}>
           <circle cx="262" cy="14" r="28" fill="#97e6d8" opacity=".08" />
           <circle cx="262" cy="14" r="20" fill="#97e6d8" opacity=".1" />
           <path d="M265 0A15 15 0 1 0 277 20A16 16 0 0 1 265 0Z" fill="#fff2be" />
@@ -261,14 +261,8 @@ export function HomeView({
         </span>
         {/* Whose visit this records, so a switch of person is never missed. */}
         <p id="mic-help" className={styles.micHelp}>
-          {/* English uses the design review's line. Other languages keep the reviewed
-              "For {name}" + "Hand the phone to the doctor": a machine translation of
-              "Doctor speaks for" came out as "on behalf of". */}
-          {!active
-            ? t(lang, "handToDoctor")
-            : lang === "en-IN"
-              ? t(lang, "doctorSpeaksFor", { name })
-              : `${t(lang, "forPerson", { name })} · ${t(lang, "handToDoctor")}`}
+          {/* Whose visit, then what to do, in the same words in every language. */}
+          {active ? `${t(lang, "forPerson", { name })} · ${t(lang, "handToDoctor")}` : t(lang, "handToDoctor")}
         </p>
         {live && (
           <button type="button" className={styles.linkBtn} onClick={onSample} aria-label={both(lang, "trySample")}>

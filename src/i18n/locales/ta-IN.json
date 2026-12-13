@@ -10,7 +10,6 @@
     "greeting": "வணக்கம், {name}",
     "dayOf": "{name}’s day",
     "recordVisit": "ஒரு விசிட்டை பதிவு பண்ணு",
-    "doctorSpeaksFor": "டாக்டர் {name} சார்பா பேசுறாரு",
     "markTaken": "எடுத்துக்கிட்டதா குறிச்சுக்க",
     "checkNameOne": "1 மருந்து பேரை செக் பண்ணு",
     "checkNames": "{n} மருந்து பேர்களை செக் பண்ணு",
