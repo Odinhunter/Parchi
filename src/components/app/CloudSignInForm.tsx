@@ -3,7 +3,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { t } from "@/i18n";
 import type { StringKey } from "@/i18n/en";
-import type { ApiErrorCode } from "@/lib/api-errors";
+import { isServerErrorCode, type ApiErrorCode } from "@/lib/api-errors";
 import type { LanguageCode } from "@/lib/languages";
 import styles from "./app.module.css";
 
@@ -28,6 +28,7 @@ export function CloudSignInForm({
   createFirst = false,
   onSubmit,
   onCancel,
+  onContinueHere,
 }: {
   lang: LanguageCode;
   note: string;
@@ -38,12 +39,16 @@ export function CloudSignInForm({
   onSubmit: (mode: "login" | "signup", email: string, password: string) => Promise<ApiErrorCode | StringKey | null>;
   /** Left out where an account is required: there is nothing to go back to. */
   onCancel?: () => void;
+  /** Where an account is required: lets the family carry on on the phone when the backup can't be reached. */
+  onContinueHere?: () => void;
 }) {
   const id = useId();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<StringKey | null>(null);
+  // The last try failed because the backup was out of reach (not a wrong password or a taken email).
+  const [unreachable, setUnreachable] = useState(false);
 
   const submit = async (mode: "login" | "signup", e?: FormEvent) => {
     e?.preventDefault();
@@ -55,6 +60,8 @@ export function CloudSignInForm({
     const result = await onSubmit(mode, email.trim(), password);
     setBusy(false);
     if (result) setError(result.startsWith("cloud.") ? (result as StringKey) : cloudErrorKey(result as ApiErrorCode));
+    const blocked = result === "bad_login" || result === "email_taken" || result === "weak_password" || result === "bad_request" || result === "rate_limited";
+    setUnreachable(!!result && !blocked && (result === "offline" || isServerErrorCode(result)));
   };
 
   return (
@@ -110,6 +117,14 @@ export function CloudSignInForm({
               {t(lang, "cloud.create")}
             </button>
           )}
+        </>
+      )}
+      {onContinueHere && unreachable && (
+        <>
+          <p className={styles.recordsNote}>{t(lang, "cloud.unreachableNote")}</p>
+          <button type="button" className={styles.ghostBtn} disabled={busy} onClick={onContinueHere}>
+            {t(lang, "cloud.continueHere")}
+          </button>
         </>
       )}
       {onCancel && (

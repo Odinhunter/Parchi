@@ -96,7 +96,7 @@ export interface CurrentSession {
 /**
  * The signed-in user's session from the cookies, refreshed if it is about to
  * run out. Null when signed out or the refresh was refused (the caller then
- * clears the cookies).
+ * clears the cookies). Throws when Supabase can't be reached.
  */
 export async function currentSession(request: NextRequest, config: CloudConfig, now = Date.now()): Promise<CurrentSession | null> {
   const access = request.cookies.get(ACCESS)?.value ?? null;
@@ -107,6 +107,10 @@ export async function currentSession(request: NextRequest, config: CloudConfig, 
     if (exp !== null && exp - now / 1000 > REFRESH_MARGIN_S) return { accessToken: access, email, renewed: null };
   }
   const { data, error } = await anonClient(config).auth.refreshSession({ refresh_token: refresh });
+  // Supabase down or unreachable is not a sign-out: throw (the route answers
+  // "upstream_error") and keep the cookies, so phones stay signed in through
+  // an outage and the records stay open. Only a refused token signs out.
+  if (error && (!error.status || error.status >= 500)) throw new Error("auth unavailable");
   if (error || !data.session) return null;
   return { accessToken: data.session.access_token, email: data.session.user.email ?? null, renewed: data.session };
 }

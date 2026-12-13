@@ -578,7 +578,11 @@ export const en = {
   "onb.account": "Save your family's records",
   "onb.accountNote": "Your family's records (visits, medicines, papers' readings, health history) stay on this phone and are backed up to Parchi's server in Mumbai, so they open on another phone too. Photos and recordings stay on this phone.",
   "cloud.required": "Your family's records are backed up to an account, so they are safe if this phone is lost. Sign in or create an account to continue.",
-  "cloud.signOutNote": "Signing out backs up the last changes, then removes the family's records from this phone. They stay in your account.",
+  "cloud.signOutNote": "Signing out backs up the last changes, then removes the family's records from this phone. Visits, medicines, readings and health history stay in your account.",
+  "cloud.signOutConfirm": "Remove the family's records from this phone? Photos and recordings are only on this phone and will be deleted.",
+  "cloud.signOutYes": "Sign out and remove",
+  "cloud.unreachableNote": "The backup can't be reached right now. You can carry on, and this phone will ask for the account again later.",
+  "cloud.continueHere": "Continue on this phone for now",
   "cloud.signOutFailed": "Could not finish the backup, so you are still signed in. Connect to the internet and try again.",
   "onb.signInNote": "Sign in with the account you backed up to. Your family’s records will come to this phone.",
 } as const;

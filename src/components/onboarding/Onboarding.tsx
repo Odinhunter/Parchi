@@ -151,6 +151,14 @@ export default function Onboarding() {
     router.replace("/app");
   };
 
+  /** The backup can't be reached: set up on the phone; the app asks for the account once it can. */
+  const finishOnPhone = async () => {
+    if (!owner || !pending) return;
+    setBusy(true);
+    await createProfile(language, owner, pending.people);
+    router.replace(pending.interview ? "/app?interview=1" : "/app");
+  };
+
   /**
    * The account step: create the account (or sign in to one), then set up the
    * family on this phone and back it up. Signing in to an account that already
@@ -353,6 +361,7 @@ export default function Onboarding() {
             allowCreate
             createFirst
             onSubmit={saveWithAccount}
+            onContinueHere={() => void finishOnPhone()}
           />
         </div>
       );

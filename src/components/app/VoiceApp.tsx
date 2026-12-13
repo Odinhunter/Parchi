@@ -130,6 +130,8 @@ export default function VoiceApp() {
   const [micBusy, setMicBusy] = useState(false);
   // Back on the photo or read-back screen asks before the visit is thrown away.
   const [askDiscard, setAskDiscard] = useState(false);
+  // The account screen was put off for this session because the backup could not be reached; it asks again on next open.
+  const [gatePutOff, setGatePutOff] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   /** The unclear medicine name being compared with the paper, if the check sheet is open. */
   const [checking, setChecking] = useState<{ visitId: string; medicineId: string } | null>(null);
@@ -1101,7 +1103,7 @@ export default function VoiceApp() {
   // The sample family needs no account. When the backup can't be reached
   // (offline, or switched off), cloud status is "off" and the app works as usual.
   const cloudStatus = data.cloud.status.name;
-  if ((cloudStatus === "signedOut" || cloudStatus === "needsChoice") && people.some((p) => !p.sample)) {
+  if (!gatePutOff && (cloudStatus === "signedOut" || cloudStatus === "needsChoice") && people.some((p) => !p.sample)) {
     return (
       <div className={styles.app} lang={htmlLang(screenLang)} data-tone={tone}>
         <div className={styles.viewport}>
@@ -1116,6 +1118,7 @@ export default function VoiceApp() {
               onReplace={() => void data.cloud.replaceWithBackup()}
               onSignOut={() => void data.cloud.signOut()}
               onSignOutAndClear={onSignOutAndClear}
+              onContinueHere={() => setGatePutOff(true)}
             />
           </main>
         </div>
