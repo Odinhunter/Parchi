@@ -692,7 +692,6 @@ export default function VoiceApp() {
           undoTaken={undoTaken}
           onHear={hearDose}
           onCheck={(visitId, medicineId) => setChecking({ visitId, medicineId })}
-          onDoctorCard={() => go({ name: "doctor" }, "fade")}
           onSettings={() => go({ name: "settings" })}
           history={activePerson ? progress(data.backgrounds.find((b) => b.personId === activePerson.id) ?? null) : null}
           onHistory={() => activePerson && go({ name: "background", personId: activePerson.id, from: "home" })}

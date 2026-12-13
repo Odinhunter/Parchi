@@ -342,3 +342,12 @@
     transform: none;
   }
 }
+
+/* Short phones (Home fits one screen): smaller faces. */
+@media (max-height: 720px) {
+  .avatarLg {
+    width: 46px;
+    height: 46px;
+    font-size: var(--t-md);
+  }
+}

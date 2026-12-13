@@ -3,7 +3,7 @@ import { t } from "@/i18n";
 import { PersonSwitch, firstName } from "@/components/people/PersonSwitch";
 import { formatDay, formatTime, medicineLabel } from "@/lib/format";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
-import { personAge, type Person } from "@/lib/people";
+import type { Person } from "@/lib/people";
 import { startOfDay } from "@/lib/plan";
 import { activeMedicines, nextDose, type Dose } from "@/lib/schedule";
 import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
@@ -76,7 +76,6 @@ export function HomeView({
   undoTaken,
   onHear,
   onCheck,
-  onDoctorCard,
   onSettings,
   history,
   onHistory,
@@ -105,7 +104,6 @@ export function HomeView({
   onHear: (dose: Dose) => void;
   /** Opens the check sheet for an unclear medicine name. */
   onCheck: (visitId: string, medicineId: string) => void;
-  onDoctorCard: () => void;
   onSettings: () => void;
   /** The active person's health history: how many topics are answered. */
   history: { done: number; total: number } | null;
@@ -118,10 +116,9 @@ export function HomeView({
   const toCheck = activeMedicines(theirs, startOfDay(now)).filter(
     ({ medicine }) => medicine.nameStatus === "unclear" && !medicine.checkedAt,
   );
-  const age = active ? personAge(active, now) : null;
 
   return (
-    <div className={styles.body}>
+    <div className={`${styles.body} ${styles.homeBody}`}>
       <div className={styles.homeTop}>
         <Brand />
         {sampleMode && (
@@ -246,21 +243,6 @@ export function HomeView({
       </div>
 
       <div className={styles.homeActions}>
-        {active && (
-          <button type="button" className={styles.actionRow} onClick={onDoctorCard}>
-            <span className={styles.actionGlyphBlue} aria-hidden="true">
-              <Icon name="card" size={23} />
-            </span>
-            <span className={styles.actionText}>
-              <span className={styles.actionTitle}>{t(lang, "showDoctorCard")}</span>
-              <span className={styles.actionSub} lang="en">
-                {active.name}
-                {age !== null && ` · ${age} ${t("en-IN", "yearsUnit")}`}
-              </span>
-            </span>
-            <Icon name="chevron" size={19} />
-          </button>
-        )}
         {/* The health history, until it is complete. */}
         {active && history && history.done < history.total && (
           <button type="button" className={styles.actionRow} onClick={onHistory}>
