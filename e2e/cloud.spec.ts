@@ -41,7 +41,8 @@ async function phone(browser: Browser) {
   const context = await browser.newContext();
   const page = await context.newPage();
   const noErrors = watchForErrors(page);
-  await page.goto("/app?sample=1");
+  // Relative, so a base URL with a path (https://ishankabra.com/parchi/) works too.
+  await page.goto("./app?sample=1");
   return { context, page, noErrors };
 }
 
