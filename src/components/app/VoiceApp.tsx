@@ -7,7 +7,8 @@ import { player } from "@/lib/audio/player";
 import { Recorder, recordingSupported, type RecordingResult } from "@/lib/audio/recorder";
 import { ApiError, extract, fetchLiveAvailable, readPrescription, revise, transcribe, type TranscribeResult } from "@/lib/client/api";
 import { prepareImage } from "@/lib/client/image";
-import { wordCount } from "@/lib/format";
+import { medicineLabel, wordCount } from "@/lib/format";
+import type { Dose } from "@/lib/schedule";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import { makePerson, personTone, type Person, type PersonInput } from "@/lib/people";
 import { mergePhoto, planFromPhoto } from "@/lib/prescription";
@@ -126,6 +127,25 @@ export default function VoiceApp() {
   /** The unclear medicine name being compared with the paper, if the check sheet is open. */
   const [checking, setChecking] = useState<{ visitId: string; medicineId: string } | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  /** The dose just marked taken, offered back with Undo for a few seconds. */
+  const [lastTaken, setLastTaken] = useState<{ key: string; name: string } | null>(null);
+  const lastTakenTimer = useRef<number | undefined>(undefined);
+  const onTaken = (dose: Dose) => {
+    void data.markTaken(dose);
+    setLastTaken({ key: dose.key, name: medicineLabel(dose.medicine) });
+    window.clearTimeout(lastTakenTimer.current);
+    lastTakenTimer.current = window.setTimeout(() => setLastTaken(null), 8000);
+  };
+  const undoTaken = lastTaken
+    ? {
+        label: lastTaken.name,
+        onUndo: () => {
+          window.clearTimeout(lastTakenTimer.current);
+          void data.unmarkTaken(lastTaken.key);
+          setLastTaken(null);
+        },
+      }
+    : null;
 
   const recorder = useRef<Recorder | null>(null);
   // What to do with the recording once it stops (consultation or answer).
@@ -663,7 +683,8 @@ export default function VoiceApp() {
           onMic={onMic}
           onSample={onSample}
           onToday={() => go({ name: "today" }, "fade")}
-          onTaken={(dose) => void data.markTaken(dose)}
+          onTaken={onTaken}
+          undoTaken={undoTaken}
           onSettings={() => go({ name: "settings" })}
           history={activePerson ? progress(data.backgrounds.find((b) => b.personId === activePerson.id) ?? null) : null}
           onHistory={() => activePerson && go({ name: "background", personId: activePerson.id, from: "home" })}
@@ -991,7 +1012,8 @@ export default function VoiceApp() {
             // Live: the whole instruction. The keyless demo has recordings of the short reminder only.
             void say(live ? medicineSentence(dose.medicine, uiLang) : reminderText(dose.medicine, uiLang), uiLang);
           }}
-          onTaken={(dose) => void data.markTaken(dose)}
+          onTaken={onTaken}
+          undoTaken={undoTaken}
           isJustTaken={data.isJustTaken}
           onCheck={(visitId, medicineId) => setChecking({ visitId, medicineId })}
         />

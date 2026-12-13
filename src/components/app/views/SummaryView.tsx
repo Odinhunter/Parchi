@@ -68,6 +68,9 @@ export function SummaryView({
     </button>
   );
 
+  // Still to check after saving: the receipt keeps the open question, and opens the check.
+  const toCheck = visit.plan.medicines.filter((m) => m.nameStatus === "unclear" && !m.checkedAt);
+
   if (justSaved) {
     return (
       <>
@@ -82,6 +85,17 @@ export function SummaryView({
             </h1>
             {hear}
           </div>
+          {toCheck.length > 0 && (
+            <button type="button" className={styles.openCheck} onClick={() => onCheck(toCheck[0].id)} aria-haspopup="dialog" lang={htmlLang(lang)}>
+              <Icon name="alert" size={20} />
+              <span>
+                {toCheck.length === 1 ? t(lang, "namesToCheckOne") : t(lang, "namesToCheck", { n: toCheck.length })}
+                {" · "}
+                <span lang="en">{toCheck.map((m) => m.name).join(", ")}</span>
+              </span>
+              <Icon name="chevron" size={18} />
+            </button>
+          )}
         </div>
         <div className={styles.footer}>
           <button type="button" className={styles.primaryBtn} onClick={onToday}>

@@ -5,7 +5,7 @@ import { TIMINGS } from "@/lib/plan";
 import { dosesForDay, isMissed, nextDose, type Dose } from "@/lib/schedule";
 import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
-import { both, CheckTag, Icon, TimeTile } from "../ui";
+import { both, CheckTag, Icon, TakenUndoBar, TimeTile, type TakenUndo } from "../ui";
 
 /** What to take now and the rest of today, for the person whose card is open. */
 export function TodayView({
@@ -16,6 +16,7 @@ export function TodayView({
   now,
   onHear,
   onTaken,
+  undoTaken,
   isJustTaken,
   onCheck,
 }: {
@@ -27,6 +28,8 @@ export function TodayView({
   now: number;
   onHear: (dose: Dose) => void;
   onTaken: (dose: Dose) => void;
+  /** The dose just marked taken, with a short Undo. */
+  undoTaken: TakenUndo;
   /** True for a dose marked taken a moment ago; only that tick is drawn. */
   isJustTaken: (key: string) => boolean;
   /** Opens the check sheet for an unclear medicine name. */
@@ -53,6 +56,7 @@ export function TodayView({
         </div>
       ) : (
         <section className={styles.section} aria-label={t(lang, "todayMedicines")}>
+          <TakenUndoBar lang={lang} undo={undoTaken} />
           {allDone && (
             <p className={styles.allDone}>
               <Icon name="check" size={20} />

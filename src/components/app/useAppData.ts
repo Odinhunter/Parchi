@@ -163,6 +163,12 @@ export function useAppData() {
     setTaken((ds) => [...ds.filter((x) => x.key !== dose.key), record]);
   }, []);
 
+  const unmarkTaken = useCallback(async (key: string) => {
+    justTaken.current.delete(key);
+    await db.deleteDose(key);
+    setTaken((ds) => ds.filter((x) => x.key !== key));
+  }, []);
+
   const clearEverything = useCallback(async () => {
     await db.clearAll();
     applySettings(DEFAULT_SETTINGS);
@@ -202,6 +208,7 @@ export function useAppData() {
     saveVisit,
     setNameChecked,
     markTaken,
+    unmarkTaken,
     isJustTaken,
     clearEverything,
   };

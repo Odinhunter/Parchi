@@ -41,9 +41,11 @@ export function PhotoView({
             <span className={styles.metaStrong}>{t(lang, "forPerson", { name: firstName(person.name) })}</span>
           </p>
         )}
+        {/* The sample already has its paper: say what the photo is for, not "take a photo". */}
         <h1 className={styles.screenTitle}>
-          <L lang={lang} k="photoTitle" big />
+          <L lang={lang} k={sample ? "photoSampleTitle" : "photoTitle"} big />
         </h1>
+        {sample && <p className={styles.trust}>{t(lang, "photoSampleHint")}</p>}
         {sample ? (
           <figure className={styles.paper}>
             {/* eslint-disable-next-line @next/next/no-img-element -- static sample image; next/image adds an inline style the CSP blocks */}
