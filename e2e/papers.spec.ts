@@ -85,3 +85,22 @@ test("a PDF becomes one paper with a page per PDF page, and only the first 6 are
   await expect(page.getByRole("alert").filter({ hasText: "That file couldn't be opened." })).toBeVisible();
   done();
 });
+
+test("the Records tab adds a report, and Back returns to Records", async ({ page }) => {
+  const done = watchForErrors(page);
+  await page.goto("/app?sample=1");
+  const photo = await page.screenshot({ type: "jpeg", quality: 80 });
+  await page.getByRole("radio", { name: /Rohan/ }).click();
+  await page.getByRole("button", { name: "Records", exact: true }).click();
+  await page.getByRole("button", { name: /Add a report/ }).click();
+  await expect(page.getByText("No papers yet.")).toBeVisible();
+
+  await page.locator('input[type="file"][multiple]').setInputFiles({ name: "report.jpg", mimeType: "image/jpeg", buffer: photo });
+  await expect(page.getByText("Add another page")).toBeVisible();
+  // The paper, then its list, then Records again.
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByText("No papers yet.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByRole("button", { name: /Add a report/ })).toContainText("1 saved");
+  done();
+});
