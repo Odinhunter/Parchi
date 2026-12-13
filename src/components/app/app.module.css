@@ -2500,3 +2500,8 @@
 button.openCheck {
   touch-action: manipulation;
 }
+
+/* "Who is this visit for?" sits right under the greeting, not a full block below it. */
+.whoFor {
+  margin-top: calc(-1 * var(--s-5));
+}
