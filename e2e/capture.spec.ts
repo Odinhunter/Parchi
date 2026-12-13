@@ -68,7 +68,7 @@ test("capture every screen", async ({ page, browser }) => {
   // The app, with the sample family.
   await attempt("home", async () => {
     await page.goto("/app?sample=1");
-    await page.getByRole("heading", { name: "Lakshmi’s day" }).waitFor();
+    await page.getByRole("heading", { name: "Today’s medicines for Lakshmi" }).waitFor();
     await shot(page, "10-home");
   });
   // One visit to the saved screen, then a second one to see the fix screen.

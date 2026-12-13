@@ -165,8 +165,9 @@ export function HomeView({
       <PersonSwitch lang={lang} people={people} active={active} onPick={onPick} onAdd={onAdd} large label={t(lang, "whoIsThisFor")} />
 
       {active && (
+        // The date wraps out of sight when the heading needs the whole line.
         <div className={styles.dayHead}>
-          <h1 className={styles.dayTitle}>{t(lang, "dayOf", { name })}</h1>
+          <h1 className={styles.dayTitle}>{t(lang, "todayFor", { name })}</h1>
           <span className={styles.dayDate}>{formatDay(now, lang)}</span>
         </div>
       )}

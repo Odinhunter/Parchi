@@ -44,7 +44,7 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
 
   // The app opens on the phone holder's card, in Tamil.
   await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByRole("heading", { name: ta("dayOf").replace("{name}", "Ravi") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: ta("todayFor").replace("{name}", "Ravi") })).toBeVisible();
 
   // Remembered after a reload; /start now goes straight to the app.
   await page.reload();

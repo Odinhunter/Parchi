@@ -9,7 +9,7 @@
 export const en = {
   // Home
   greeting: "Hello, {name}",
-  dayOf: "{name}’s day",
+  todayFor: "Today’s medicines for {name}",
   recordVisit: "Record a visit",
   markTaken: "Mark as taken",
   checkNameOne: "Check 1 medicine name",

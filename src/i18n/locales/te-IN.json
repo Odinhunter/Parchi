@@ -8,7 +8,7 @@
   },
   "strings": {
     "greeting": "నమస్కారం, {name}",
-    "dayOf": "{name} రోజు",
+    "todayFor": "ఈరోజు {name} కి మందులు",
     "recordVisit": "విజిట్ రికార్డ్ చేయండి",
     "markTaken": "తీసుకున్నట్లు మార్క్ చేయండి",
     "checkNameOne": "1 మందు పేరును చెక్ చేయండి",

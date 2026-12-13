@@ -15,7 +15,7 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
 
   // Home: the family, with Lakshmi picked.
   await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByRole("heading", { name: "Lakshmi’s day" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today’s medicines for Lakshmi" })).toBeVisible();
   const family = page.getByRole("radiogroup", { name: "Who is this visit for?" });
   await expect(family.getByRole("radio")).toHaveCount(4);
   await expect(family.getByRole("radio", { name: /Lakshmi/ })).toHaveAttribute("aria-checked", "true");
@@ -74,7 +74,7 @@ test("a direct link opens the sample family inside the app, with no clicks", asy
   const noErrors = watchForErrors(page);
 
   await page.goto("/app?sample=1");
-  await expect(page.getByRole("heading", { name: "Lakshmi’s day" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today’s medicines for Lakshmi" })).toBeVisible();
   await expect(page.getByRole("radiogroup", { name: "Who is this visit for?" }).getByRole("radio")).toHaveCount(4);
   // The link is tidied away, so a reload or a shared screenshot shows the plain address.
   await expect(page).toHaveURL(/\/app$/);
@@ -104,7 +104,7 @@ test("the read-back asks before Back throws the visit away", async ({ page }) =>
   // Discarding goes home without saving.
   await page.locator("header button").first().click();
   await page.getByRole("alertdialog").getByRole("button").last().click();
-  await expect(page.getByRole("heading", { name: "Lakshmi’s day" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today’s medicines for Lakshmi" })).toBeVisible();
   noErrors();
 });
 
@@ -166,12 +166,12 @@ test("an unclear name can be checked against the paper, the tag goes, and the do
 test("Home names whose day it is, keeps an unclear name to check, and a dose marked taken can be undone", async ({ page }) => {
   const noErrors = watchForErrors(page);
   await page.goto("/app?sample=1");
-  await expect(page.getByRole("heading", { name: "Lakshmi’s day" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today’s medicines for Lakshmi" })).toBeVisible();
   await expect(page.getByText("For Lakshmi · Hand the phone to the doctor", { exact: true })).toBeVisible();
 
   // Switching person changes whose day it is and whose visit gets recorded.
   await page.getByRole("radio", { name: /Ramesh/ }).click();
-  await expect(page.getByRole("heading", { name: "Ramesh’s day" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today’s medicines for Ramesh" })).toBeVisible();
   await expect(page.getByText("For Ramesh · Hand the phone to the doctor", { exact: true })).toBeVisible();
   await page.getByRole("radio", { name: /Lakshmi/ }).click();
 
