@@ -85,7 +85,7 @@ type View =
   | { name: "background"; personId: string; from: "home" | "settings" }
   | { name: "interview"; personId: string; only: Topic | null }
   /** One person's old papers, and one paper (back: where Back goes, when not the list). */
-  | { name: "papers"; personId: string }
+  | { name: "papers"; personId: string; back?: View }
   | { name: "paper"; personId: string; paperId: string; back?: View }
   /** One person's tests over time, and one test; back: the screen they came from. */
   | { name: "tests"; personId: string; back: View }
@@ -596,6 +596,12 @@ export default function VoiceApp() {
     return code;
   }, [data, router]);
 
+  const onDeleteAccount = useCallback(async () => {
+    const code = await data.deleteAccountAndClear();
+    if (!code) router.replace("/start");
+    return code;
+  }, [data, router]);
+
   const onDropSample = useCallback(async () => {
     const next = await data.dropSampleFamily();
     if (!next.ownerId) router.replace("/start");
@@ -663,7 +669,7 @@ export default function VoiceApp() {
               ? "home"
               : { name: "settings" }
             : view.name === "papers"
-              ? { name: "background", personId: view.personId, from: "home" }
+              ? (view.back ?? { name: "background", personId: view.personId, from: "home" })
               : view.name === "paper"
                 ? (view.back ?? { name: "papers", personId: view.personId })
                 : view.name === "tests" || view.name === "test"
@@ -861,6 +867,8 @@ export default function VoiceApp() {
           onOpen={(id) => go({ name: "summary", visitId: id, justSaved: false })}
           testReports={activePerson ? checkedTestPapers(data.papers, activePerson.id) : 0}
           onTests={() => activePerson && go({ name: "tests", personId: activePerson.id, back: { name: "history" } })}
+          papers={activePerson ? data.papers.filter((p) => p.personId === activePerson.id).length : 0}
+          onPapers={activePerson ? () => go({ name: "papers", personId: activePerson.id, back: { name: "history" } }) : undefined}
         />
       );
       break;
@@ -974,7 +982,7 @@ export default function VoiceApp() {
             }
             return { added, problems };
           }}
-          onOpen={(paperId) => go({ name: "paper", personId: who.id, paperId })}
+          onOpen={(paperId) => go({ name: "paper", personId: who.id, paperId, back: view })}
           testReports={checkedTestPapers(data.papers, who.id)}
           onTests={() => go({ name: "tests", personId: who.id, back: view })}
         />
@@ -1003,7 +1011,7 @@ export default function VoiceApp() {
             onTests={checkedTestPapers(data.papers, who.id) >= 2 ? () => go({ name: "tests", personId: who.id, back: view }) : null}
             onDelete={async () => {
               await data.removePaper(paper.id);
-              go({ name: "papers", personId: who.id }, "pop");
+              go(view.back?.name === "papers" ? view.back : { name: "papers", personId: who.id }, "pop");
             }}
             onAddToHistory={(item) => {
               const bg = data.backgrounds.find((b) => b.personId === who.id) ?? emptyBackground(who.id, Date.now());
@@ -1058,6 +1066,7 @@ export default function VoiceApp() {
           onDropSample={() => void onDropSample()}
           onClearEverything={() => void onClearEverything()}
           onSignOutAndClear={onSignOutAndClear}
+          onDeleteAccount={onDeleteAccount}
           cloud={data.cloud}
         />
       );
@@ -1103,7 +1112,7 @@ export default function VoiceApp() {
   // The sample family needs no account. When the backup can't be reached
   // (offline, or switched off), cloud status is "off" and the app works as usual.
   const cloudStatus = data.cloud.status.name;
-  if (!gatePutOff && (cloudStatus === "signedOut" || cloudStatus === "needsChoice") && people.some((p) => !p.sample)) {
+  if (!gatePutOff && (cloudStatus === "signedOut" || cloudStatus === "needsChoice" || cloudStatus === "needsConsent") && people.some((p) => !p.sample)) {
     return (
       <div className={styles.app} lang={htmlLang(screenLang)} data-tone={tone}>
         <div className={styles.viewport}>
@@ -1118,6 +1127,8 @@ export default function VoiceApp() {
               onReplace={() => void data.cloud.replaceWithBackup()}
               onSignOut={() => void data.cloud.signOut()}
               onSignOutAndClear={onSignOutAndClear}
+              onDeleteAccount={onDeleteAccount}
+              onAgree={data.cloud.agree}
               onContinueHere={() => setGatePutOff(true)}
             />
           </main>

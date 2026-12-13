@@ -23,6 +23,8 @@ const STATUS: Record<ServerErrorCode, number> = {
   email_taken: 409,
   weak_password: 400,
   too_many_deletes: 409,
+  consent_needed: 403,
+  bad_code: 401,
 };
 
 const NO_STORE = { "Cache-Control": "no-store" };

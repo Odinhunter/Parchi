@@ -50,3 +50,13 @@ export function readCloudConfig(env: SarvamEnv = process.env): CloudConfig | nul
   }
   return { url, key };
 }
+
+/**
+ * Password reset sends a 6-digit code by email, which needs an email sender
+ * (custom SMTP) set up in the Supabase project: its built-in sender only
+ * mails the project's own team. Switched on with CLOUD_RESET_ENABLED=true once
+ * that is done, so the app never offers a code that cannot arrive.
+ */
+export function isPasswordResetEnabled(env: SarvamEnv = process.env): boolean {
+  return readCloudConfig(env) !== null && env.CLOUD_RESET_ENABLED?.trim().toLowerCase() === "true";
+}

@@ -29,7 +29,7 @@ Cross-language handover by voice: the doctor speaks once, the patient hears it b
 - Voice in (speech-to-text) and voice out (text-to-speech) via Sarvam, called only from the server. No key: a full sample consultation with pre-recorded audio.
 - Read-back and spoken confirm before saving; voice corrections; "please check" flags for unclear names and missing doses or timings.
 - Prescription photo reading to cross-check medicine names.
-- Data lives on the phone first (IndexedDB), so the app works through outages, and every family's records (not recordings or photos) are backed up to its account (one email and password per family) so they open on another phone. The account is made at the end of onboarding; the sample family needs none. A family profile is created on the phone in onboarding: the phone holder plus family members, each with name, relation, language and age; only the name is required.
+- Data lives on the phone first (IndexedDB), so the app works through outages, and every family's records, recordings and photos are backed up to its account (one email and password per family) so they open on another phone. The account is made at the end of onboarding; the sample family needs none. A family profile is created on the phone in onboarding: the phone holder plus family members, each with name, relation, language and age; only the name is required.
 - Strict Content Security Policy: no inline styles in server HTML, no third-party calls from the browser, self-hosted fonts.
 - Never gives medical advice, never invents a dose, timing or duration. The app only repeats what was said.
 - Translations are machine-made and not yet reviewed by native speakers; this must stay visible.

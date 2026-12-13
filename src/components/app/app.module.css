@@ -3025,3 +3025,48 @@ button.openCheck {
   color: var(--c-ink);
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Privacy notice (account creation) ---------- */
+.consent {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-bg);
+}
+
+.consentTitle {
+  margin: 0;
+  color: var(--c-ink);
+  font-size: var(--t-md);
+  font-weight: 700;
+}
+
+.consentList {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding-left: var(--s-4);
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+.consentCheck {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-3);
+  align-items: start;
+  min-height: var(--touch);
+  color: var(--c-ink);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+
+.consentCheck input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--c-brand);
+}

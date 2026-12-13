@@ -10,7 +10,7 @@ import { DoseSchema, VisitRecordSchema } from "@/lib/records";
  * definition, used on both sides, so they cannot drift apart.
  *
  * Each record travels as the exact object the phone stores (minus photos and
- * recordings, which stay on the phone), and is checked against the same
+ * recordings, which travel separately: see media.ts), and is checked against the same
  * schema the phone itself uses, in both directions.
  */
 
@@ -114,4 +114,26 @@ export type SyncResponse = z.infer<typeof SyncResponseSchema>;
 export const CredentialsSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
   password: z.string().min(8).max(72),
+});
+
+/**
+ * The privacy notice the family agrees to (DPDP Act 2023, section 5). Change
+ * this when the notice's meaning changes: every account is then asked to agree
+ * again before its next backup.
+ */
+export const NOTICE_VERSION = "2026-12-13";
+
+/** Agreeing to the notice, and confirming permission for the rest of the family. */
+const ConsentSchema = z.object({ version: z.literal(NOTICE_VERSION), familyPermission: z.literal(true) });
+
+/** Creating an account needs the agreement; signing in sends it when the account has not agreed yet. */
+export const SignupSchema = CredentialsSchema.extend({ consent: ConsentSchema });
+export const LoginSchema = CredentialsSchema.extend({ consent: ConsentSchema.optional() });
+export type Consent = z.infer<typeof ConsentSchema>;
+
+/** Password reset: ask for a code, then send it back with the new password. */
+export const ResetStartSchema = CredentialsSchema.pick({ email: true });
+export const ResetFinishSchema = CredentialsSchema.extend({
+  code: z.string().trim().regex(/^\d{6,10}$/),
+  consent: ConsentSchema.optional(),
 });
