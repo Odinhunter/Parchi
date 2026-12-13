@@ -18,7 +18,7 @@ const END = "%PARCHI-DATA-END";
 /** Larger files are refused before they are read. */
 export const MAX_RECORDS_FILE_BYTES = 10 * 1024 * 1024;
 
-const VisitRecordSchema = z.object({
+export const VisitRecordSchema = z.object({
   id: z.string().min(1).max(64),
   personId: z.string().min(1).max(64),
   createdAt: z.number().finite(),
@@ -32,7 +32,7 @@ const VisitRecordSchema = z.object({
   photoUrl: z.string().regex(/^\/sample\/[\w.-]+$/).optional(),
 });
 
-const DoseSchema = z.object({ key: z.string().min(1).max(200), takenAt: z.number().finite() });
+export const DoseSchema = z.object({ key: z.string().min(1).max(200), takenAt: z.number().finite() });
 
 export const RecordsSchema = z.object({
   format: z.literal(RECORDS_FORMAT),

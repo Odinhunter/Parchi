@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: "Where is my family's information kept?",
-    a: "On your phone, in the browser. There is no account and no server database. In live mode, speech and prescription photos pass through our server to Sarvam to be turned into text; our server keeps none of it.",
+    a: "On your phone, in the browser, with no account needed. If you choose to turn on cloud backup in Settings, a copy of the records (not recordings or photos) is kept on our server in Mumbai so you can open them on another phone. In live mode, speech and prescription photos pass through our server to Sarvam to be turned into text; our server keeps none of it.",
   },
   {
     q: "Does it give medical advice?",
@@ -106,10 +106,10 @@ export default function LandingPage() {
                   <Check /> Eight Indian languages
                 </li>
                 <li>
-                  <Check /> No account, no password
+                  <Check /> No account needed
                 </li>
                 <li>
-                  <Check /> Stays on your phone
+                  <Check /> On your phone first
                 </li>
               </ul>
             </div>

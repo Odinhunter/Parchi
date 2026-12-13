@@ -8,6 +8,9 @@ import { personTone, type Person } from "@/lib/people";
 import styles from "../app.module.css";
 import { ImportRecordsButton } from "../ImportRecordsButton";
 import { both, Icon } from "../ui";
+import type { CloudStatus } from "../useCloud";
+import type { ApiErrorCode } from "@/lib/api-errors";
+import { CloudSection } from "./CloudSection";
 
 /** Screen language, the family, and removing data. */
 export function SettingsView({
@@ -19,6 +22,7 @@ export function SettingsView({
   onAddPerson,
   onDropSample,
   onClearEverything,
+  cloud,
 }: {
   lang: LanguageCode;
   people: Person[];
@@ -28,6 +32,13 @@ export function SettingsView({
   onAddPerson: () => void;
   onDropSample: () => void;
   onClearEverything: () => void;
+  cloud: {
+    status: CloudStatus;
+    signIn: (mode: "login" | "signup", email: string, password: string) => Promise<ApiErrorCode | null>;
+    syncNow: () => Promise<void>;
+    replaceWithBackup: () => Promise<void>;
+    signOut: () => Promise<void>;
+  };
 }) {
   const [confirmClear, setConfirmClear] = useState(false);
   const [recordsMessage, setRecordsMessage] = useState<string | null>(null);
@@ -82,28 +93,45 @@ export function SettingsView({
         </div>
       </section>
 
-      <section aria-labelledby="set-records" className={styles.recordsActions}>
-        <h2 id="set-records" className={styles.sectionHead}>
-          {t(lang, "records.title")}
-        </h2>
-        <p className={styles.recordsNote}>{t(lang, "records.note")}</p>
-        <button type="button" className={styles.secondaryBtn} onClick={() => void downloadRecords()}>
-          {t(lang, "records.download")}
+      <CloudSection
+        lang={lang}
+        status={cloud.status}
+        onSignIn={cloud.signIn}
+        onSyncNow={() => void cloud.syncNow()}
+        onReplace={() => void cloud.replaceWithBackup()}
+        onSignOut={() => void cloud.signOut()}
+      />
+
+      {cloud.status.name === "off" ? (
+        // No cloud backup on this server: moving phones works by PDF file.
+        <section aria-labelledby="set-records" className={styles.recordsActions}>
+          <h2 id="set-records" className={styles.sectionHead}>
+            {t(lang, "records.title")}
+          </h2>
+          <p className={styles.recordsNote}>{t(lang, "records.note")}</p>
+          <button type="button" className={styles.secondaryBtn} onClick={() => void downloadRecords()}>
+            {t(lang, "records.download")}
+          </button>
+          <ImportRecordsButton
+            lang={lang}
+            className={styles.ghostBtn}
+            label={t(lang, "records.import")}
+            onMessage={setRecordsMessage}
+            // Reload so every screen shows the added records.
+            onImported={() => window.setTimeout(() => window.location.reload(), 1500)}
+          />
+          {recordsMessage && (
+            <p className={styles.footNote} role="status">
+              {recordsMessage}
+            </p>
+          )}
+        </section>
+      ) : (
+        // With cloud backup, the PDF is only a copy to keep or print for a doctor.
+        <button type="button" className={styles.ghostBtn} onClick={() => void downloadRecords()}>
+          {t(lang, "records.copy")}
         </button>
-        <ImportRecordsButton
-          lang={lang}
-          className={styles.ghostBtn}
-          label={t(lang, "records.import")}
-          onMessage={setRecordsMessage}
-          // Reload so every screen shows the added records.
-          onImported={() => window.setTimeout(() => window.location.reload(), 1500)}
-        />
-        {recordsMessage && (
-          <p className={styles.footNote} role="status">
-            {recordsMessage}
-          </p>
-        )}
-      </section>
+      )}
 
       <section className={styles.dangerZone}>
         {sampleFamily && (

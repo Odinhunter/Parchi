@@ -13,6 +13,13 @@ export const SERVER_ERROR_CODES = [
   "upstream_error",
   "upstream_quota",
   "timeout",
+  // Cloud backup
+  "cloud_off",
+  "signed_out",
+  "bad_login",
+  "email_taken",
+  "weak_password",
+  "too_many_deletes",
 ] as const;
 
 export type ServerErrorCode = (typeof SERVER_ERROR_CODES)[number];

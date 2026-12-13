@@ -6,6 +6,8 @@ import { t } from "@/i18n";
 import { HandoverArt } from "@/components/art/HandoverArt";
 import { Avatar } from "@/components/people/Avatar";
 import { ImportRecordsButton } from "@/components/app/ImportRecordsButton";
+import { CloudSignInForm } from "@/components/app/CloudSignInForm";
+import { cloudAvailable, signIn, signOut, syncNow } from "@/lib/client/cloud";
 import { PersonForm } from "@/components/people/PersonForm";
 import { relationKey } from "@/lib/relations";
 import { firstName } from "@/components/people/PersonSwitch";
@@ -25,6 +27,9 @@ const sampleFiles = (sampleAudio as { files: Record<string, string> }).files;
  * First run, in three screens: hello (welcome and language together; each
  * language greets you in its own voice), you, and the family. Nothing here
  * leaves the phone. "Try with a sample family" goes straight into the app.
+ * On a new phone, "Already use Parchi? Sign in" brings the family from its
+ * cloud backup (when this server has one); without cloud backup, a records
+ * PDF from the old phone can be imported instead.
  */
 export default function Onboarding() {
   const router = useRouter();
@@ -40,6 +45,33 @@ export default function Onboarding() {
   // The add-a-person form opens on demand; the footer hides while it is open, so nothing covers it.
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Whether this server has cloud backup (sign in), or not (import a PDF instead).
+  const [cloudOn, setCloudOn] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void cloudAvailable().then((on) => {
+      if (!cancelled) setCloudOn(on);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /** Signs in and brings the family from the backup; an empty backup signs out again. */
+  const signInFromBackup = async (email: string, password: string) => {
+    const signedIn = await signIn("login", email, password);
+    if (!signedIn.ok) return signedIn.code;
+    const synced = await syncNow();
+    if (!synced.ok) return synced.needsChoice ? "upstream_error" : synced.code;
+    if (await hasProfile()) {
+      router.replace("/app");
+      return null;
+    }
+    await signOut();
+    return "cloud.err.noFamily" as const;
+  };
 
   // The app's code loads while onboarding is open, so finishing goes straight to a drawn home screen.
   useEffect(() => {
@@ -142,27 +174,45 @@ export default function Onboarding() {
               ))}
             </ul>
           </section>
-          <div className={styles.footerStack}>
-            <button type="button" className={styles.primary} onClick={() => go("you")}>
-              {t(language, "onb.start")}
-            </button>
-            <button type="button" className={styles.textBtn} onClick={() => void trySample()} disabled={busy}>
-              {t(language, "onb.sample")}
-            </button>
-            <ImportRecordsButton
-              lang={language}
-              className={styles.textBtn}
-              label={t(language, "onb.import")}
-              onMessage={setImportMessage}
-              onImported={() => router.replace("/app")}
-            />
-            {importMessage && (
-              <p className={styles.privacy} role="status">
-                {importMessage}
-              </p>
-            )}
-            <p className={styles.privacy}>{t(language, "onb.privacy")}</p>
-          </div>
+          {signingIn ? (
+            <div className={styles.footerStack}>
+              <CloudSignInForm
+                lang={language}
+                note={t(language, "onb.signInNote")}
+                allowCreate={false}
+                onCancel={() => setSigningIn(false)}
+                onSubmit={(_mode, email, password) => signInFromBackup(email, password)}
+              />
+            </div>
+          ) : (
+            <div className={styles.footerStack}>
+              <button type="button" className={styles.primary} onClick={() => go("you")}>
+                {t(language, "onb.start")}
+              </button>
+              <button type="button" className={styles.textBtn} onClick={() => void trySample()} disabled={busy}>
+                {t(language, "onb.sample")}
+              </button>
+              {cloudOn ? (
+                <button type="button" className={styles.textBtn} onClick={() => setSigningIn(true)} disabled={busy}>
+                  {t(language, "onb.signIn")}
+                </button>
+              ) : (
+                <ImportRecordsButton
+                  lang={language}
+                  className={styles.textBtn}
+                  label={t(language, "onb.import")}
+                  onMessage={setImportMessage}
+                  onImported={() => router.replace("/app")}
+                />
+              )}
+              {importMessage && (
+                <p className={styles.privacy} role="status">
+                  {importMessage}
+                </p>
+              )}
+              <p className={styles.privacy}>{t(language, "onb.privacy")}</p>
+            </div>
+          )}
         </div>
       );
       break;

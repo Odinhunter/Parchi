@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, readPaperPage } from "@/lib/client/api";
+import { recordDeletes } from "@/lib/client/cloud";
 import * as db from "@/lib/client/db";
 import { prepareImage } from "@/lib/client/image";
 import { isPdf, PdfError, pdfToPages, type PdfPage } from "@/lib/client/pdf";
@@ -239,6 +240,7 @@ export function usePapers(live: boolean, liveKnown: boolean) {
   const remove = useCallback(
     async (paperId: string) => {
       apply(papersRef.current.filter((p) => p.id !== paperId));
+      await recordDeletes([{ kind: "paper", id: paperId }]);
       await db.deletePaper(paperId);
     },
     [apply],

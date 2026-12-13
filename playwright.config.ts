@@ -40,7 +40,8 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}/api/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,
-    // An empty key overrides any key in .env, so the app runs in sample mode.
-    env: { SARVAM_API_KEY: "" },
+    // An empty key overrides any key in .env, so the app runs in sample mode,
+    // and with cloud backup off, as for anyone running it without keys.
+    env: { SARVAM_API_KEY: "", SUPABASE_URL: "", SUPABASE_PUBLISHABLE_KEY: "" },
   },
 });

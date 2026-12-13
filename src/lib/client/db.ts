@@ -328,6 +328,26 @@ export async function loadBackgrounds(): Promise<Background[]> {
 export const saveBackground = (bg: Background) => put("background", BackgroundSchema.parse(bg));
 export const deleteBackground = (personId: string) => remove("background", personId);
 
+/** A small value kept under a name (cloud backup state). */
+export async function loadKv<T>(key: string): Promise<T | null> {
+  const d = await db();
+  let raw: unknown = memory.kv.get(key);
+  if (d) {
+    try {
+      raw = (await d.get("kv", key)) ?? raw;
+    } catch {
+      // fall back to memory
+    }
+  }
+  return (raw ?? null) as T | null;
+}
+
+export const saveKv = (key: string, value: unknown) => put("kv", value, key);
+
+/** Removes one record of one kind, for a delete that came from another phone. */
+export const deleteVisitRecord = (id: string) => remove("visits", id);
+export const deletePersonRecord = (id: string) => remove("people", id);
+
 export const loadDoses = () => getAll<DoseTaken>("doses");
 export const saveDose = (dose: DoseTaken) => put("doses", dose);
 /** Forgets a dose marked taken by mistake (the short Undo after "Taken"). */
