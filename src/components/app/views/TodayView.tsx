@@ -96,13 +96,9 @@ export function TodayView({
                             <span className={styles.doseRowName} lang="en">
                               {medicineLabel(d.medicine)}
                             </span>
-                            {d.medicine.nameStatus === "unclear" && (
+                            {d.medicine.nameStatus === "unclear" && !d.medicine.checkedAt && (
                               <span className={styles.rowFlag}>
-                                <CheckTag
-                                  lang={lang}
-                                  checked={!!d.medicine.checkedAt}
-                                  onCheck={() => onCheck(d.visitId, d.medicine.id)}
-                                />
+                                <CheckTag lang={lang} onCheck={() => onCheck(d.visitId, d.medicine.id)} />
                               </span>
                             )}
                             <span className={styles.doseRowMeta}>

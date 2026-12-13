@@ -119,7 +119,7 @@ test("a tick is drawn once, not again when Medicines is reopened", async ({ page
   expect(animation).toBe("none");
 });
 
-test("an unclear name can be checked against the paper, undone, and the doctor still sees it was unclear", async ({ page }) => {
+test("an unclear name can be checked against the paper, the tag goes, and the doctor still sees it was unclear", async ({ page }) => {
   const noErrors = watchForErrors(page);
   const shots = process.env.CAPTURE_DIR;
   if (shots) await page.emulateMedia({ reducedMotion: "reduce" });
@@ -134,13 +134,15 @@ test("an unclear name can be checked against the paper, undone, and the doctor s
   if (shots) await page.waitForTimeout(600);
   if (shots) await page.screenshot({ path: `${shots}/check-sheet.png` });
 
-  // Yes: every Metformin row turns to "Checked", and it survives a reload.
+  // Yes: the tag goes from every Metformin row, and stays gone after a reload.
   await sheet.getByRole("button", { name: en("checkYes") }).click();
   await expect(sheet).toHaveCount(0);
   await expect(page.getByRole("button", { name: en("pleaseCheck") })).toHaveCount(0);
   await page.reload();
   await page.getByRole("button", { name: "Medicines", exact: true }).click();
-  await expect(page.getByRole("button", { name: en("checkedTag") }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: en("tab.medicines"), level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: en("pleaseCheck") })).toHaveCount(0);
+  await expect(page.getByText(en("checkedTag"), { exact: true })).toHaveCount(0);
   if (shots) await page.waitForTimeout(600);
   if (shots) await page.screenshot({ path: `${shots}/check-medicines.png` });
 
@@ -155,13 +157,6 @@ test("an unclear name can be checked against the paper, undone, and the doctor s
     await page.screenshot({ path: `${shots}/check-doctor-visits.png` });
   }
 
-  // Undo brings "Please check" back.
-  await page.getByRole("button", { name: "Medicines", exact: true }).click();
-  await page.getByRole("button", { name: en("checkedTag") }).first().click();
-  await page.getByRole("dialog").getByRole("button", { name: en("undo") }).click();
-  await expect(page.getByRole("button", { name: en("pleaseCheck") }).first()).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
   noErrors();
 });
 

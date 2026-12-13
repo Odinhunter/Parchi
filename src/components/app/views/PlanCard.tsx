@@ -59,8 +59,8 @@ function MedicineRow({ m, lang, course, onRemove, onPick, onCheck }: { m: Medici
               {strength}
             </span>
           )}
-          {m.nameStatus === "unclear" && (
-            <CheckTag lang={lang} checked={!!m.checkedAt} onCheck={onCheck ? () => onCheck(m.id) : undefined} />
+          {m.nameStatus === "unclear" && !m.checkedAt && (
+            <CheckTag lang={lang} onCheck={onCheck ? () => onCheck(m.id) : undefined} />
           )}
         </p>
         {doubt && (

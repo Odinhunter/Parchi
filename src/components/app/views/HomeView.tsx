@@ -116,9 +116,9 @@ export function HomeView({
                 {formatTime(next.dose.at, lang)}
               </span>
               {/* An unclear name keeps its flag here too, not only on Medicines. */}
-              {next.dose.medicine.nameStatus === "unclear" && (
+              {next.dose.medicine.nameStatus === "unclear" && !next.dose.medicine.checkedAt && (
                 <span className={styles.nextFlag}>
-                  <CheckTag lang={lang} checked={!!next.dose.medicine.checkedAt} />
+                  <CheckTag lang={lang} />
                 </span>
               )}
             </span>

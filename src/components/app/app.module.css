@@ -2361,20 +2361,6 @@
   transform: scale(0.97);
 }
 
-/* After the family compared it with the paper: quiet, not amber. */
-.checkedTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 2px var(--s-3);
-  border: 1.5px solid transparent;
-  border-radius: var(--r-pill);
-  background: var(--c-ok-soft);
-  color: var(--c-ok);
-  font-size: var(--t-sm);
-  font-weight: 600;
-}
 
 /* Fixed, but kept inside the app (and the drawn phone frame on a laptop). */
 .sheetScrim {
