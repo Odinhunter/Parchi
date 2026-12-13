@@ -10,7 +10,7 @@ export const en = {
   // Home
   greeting: "Hello, {name}",
   todayFor: "Today’s medicines for {name}",
-  recordHint: "Visit over? Let the doctor record {name}’s plan.",
+  recordHint: "Capture the summary from your doctor visit",
   recordVisit: "Record a visit",
   markTaken: "Mark as taken",
   checkNameOne: "Check 1 medicine name",

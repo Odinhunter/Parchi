@@ -169,12 +169,11 @@ test("Home names whose day it is, keeps an unclear name to check, and a dose mar
   const noErrors = watchForErrors(page);
   await page.goto("/app?sample=1");
   await expect(page.getByRole("heading", { name: "Today’s medicines for Lakshmi" })).toBeVisible();
-  await expect(page.getByText("Visit over? Let the doctor record Lakshmi’s plan.", { exact: true })).toBeVisible();
+  await expect(page.getByText(en("recordHint"), { exact: true })).toBeVisible();
 
   // Switching person changes whose day it is and whose visit gets recorded.
   await page.getByRole("radio", { name: /Ramesh/ }).click();
   await expect(page.getByRole("heading", { name: "Today’s medicines for Ramesh" })).toBeVisible();
-  await expect(page.getByText("Visit over? Let the doctor record Ramesh’s plan.", { exact: true })).toBeVisible();
   await page.getByRole("radio", { name: /Lakshmi/ }).click();
 
   // Taken, then Undo: the dose comes back as not taken.
