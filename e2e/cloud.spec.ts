@@ -173,7 +173,7 @@ test("a new family needs an account; signing out backs up and clears the phone",
 
   // Signing out removes the family from this phone and goes back to onboarding.
   await page.getByRole("button", { name: "Sign out and remove records from this phone" }).click();
-  await expect(page.getByText(/Photos and recordings are only on this phone/)).toBeVisible();
+  await expect(page.getByText(/Papers not checked yet are not backed up and will be deleted/)).toBeVisible();
   await page.getByRole("button", { name: "Sign out and remove", exact: true }).click();
   await expect(page).toHaveURL(/\/start/, { timeout: 30_000 });
 
