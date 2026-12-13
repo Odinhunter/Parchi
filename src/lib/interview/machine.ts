@@ -28,6 +28,8 @@ import type { Bare } from "./quick";
  *   is kept for that topic, which then opens with "You said Glycomet. Any other?".
  * - It never moves on by itself after silence: it asks again once, then
  *   points at the buttons.
+ * - At the end, everything said is shown on one review screen, where any of
+ *   it can be changed by voice, removed, or asked again, before "done".
  */
 
 export type Slot = "since" | "treatment" | "reaction" | "when" | "relations";
@@ -40,6 +42,7 @@ export type Phase =
   | { name: "ask"; topic: ItemTopic; step: Step }
   | { name: "readback"; topic: ItemTopic }
   | { name: "quick" }
+  | { name: "review" }
   | { name: "urgent"; back: Phase }
   | { name: "done" };
 
@@ -64,6 +67,8 @@ export interface InterviewState {
   removed: { item: BackgroundItem; index: number } | null;
   /** The last topic closed by a plain "No", for Undo. */
   undo: { topic: Topic; prev: Background["topics"][Topic]; queue: Topic[] } | null;
+  /** The record before the last change on the review screen, for Undo. */
+  reviewUndo: Background | null;
 }
 
 export type Event =
@@ -84,7 +89,12 @@ export type Event =
   | { type: "urgent" }
   | { type: "resume" }
   | { type: "quick"; patch: Quick }
-  | { type: "quickDone"; at: number };
+  | { type: "quickDone"; at: number }
+  | { type: "reviewChange"; items: BackgroundItem[]; quick: Quick; source: Source; at: number }
+  | { type: "reviewRemove"; itemId: string; at: number }
+  | { type: "reviewUndo" }
+  | { type: "reopen"; topic: Topic }
+  | { type: "finish" };
 
 export const FOLLOWUPS_PER_TOPIC = 4;
 
@@ -180,6 +190,7 @@ export function startInterview(input: {
     notice: null,
     removed: null,
     undo: null,
+    reviewUndo: null,
   };
   return input.answerer ? enterTopic(base) : base;
 }
@@ -188,7 +199,8 @@ export function startInterview(input: {
 function enterTopic(s: InterviewState): InterviewState {
   const topic = s.queue[0];
   const fresh = { ...s, asked: [], topicFollowups: 0, unknownStreak: 0, reasks: 0, notice: null, removed: null };
-  if (!topic) return { ...fresh, phase: { name: "done" } };
+  // Every topic asked: everything said is shown once more, to change anything before it is done.
+  if (!topic) return { ...fresh, phase: { name: "review" } };
   if (topic === "habits") return { ...fresh, phase: { name: "quick" } };
   // Something already noted for this topic (said earlier, or left in a draft): "Any other?".
   const step: Step = s.pending[topic].length > 0 ? { kind: "more" } : { kind: "gate" };
@@ -411,7 +423,53 @@ export function reduce(s: InterviewState, e: Event): InterviewState {
       if (phase.name !== "quick") return s;
       return closeTopic(s, "habits", "answered", e.at);
     }
+
+    case "reviewChange": {
+      if (phase.name !== "review") return s;
+      return { ...s, notice: null, reviewUndo: s.bg, bg: applyReview(s.bg, e.items, e.quick, e.source, e.at) };
+    }
+
+    case "reviewRemove": {
+      if (phase.name !== "review") return s;
+      const items = s.bg.items.filter((i) => i.id !== e.itemId);
+      if (items.length === s.bg.items.length) return s;
+      const source = s.bg.items.find((i) => i.id === e.itemId)?.source ?? sourceFor(s.answerer, "tap", e.at);
+      return { ...s, reviewUndo: s.bg, bg: applyReview(s.bg, items, s.bg.quick, { ...source, via: "tap", at: e.at }, e.at) };
+    }
+
+    case "reviewUndo":
+      return phase.name === "review" && s.reviewUndo ? { ...s, bg: s.reviewUndo, reviewUndo: null } : s;
+
+    case "reopen": {
+      // Ask one topic again from the review; when it closes, the review comes back.
+      if (phase.name !== "review") return s;
+      const pending = isItemTopic(e.topic) ? { ...s.pending, [e.topic]: s.bg.items.filter((i) => i.topic === e.topic) } : s.pending;
+      return enterTopic({ ...s, pending, queue: [e.topic], single: true, reviewUndo: null, undo: null });
+    }
+
+    case "finish":
+      return phase.name === "review" ? { ...s, phase: { name: "done" }, reviewUndo: null } : s;
   }
+}
+
+/**
+ * The record after a change on the review screen. A topic that now holds
+ * something is "answered"; one emptied by the change says "not known", never
+ * "none", because taking an item off is not the same as saying there is none.
+ */
+export function applyReview(bg: Background, items: BackgroundItem[], quick: Quick, source: Source, at: number): Background {
+  const topics = { ...bg.topics };
+  for (const t of ITEM_TOPICS) {
+    const before = bg.items.filter((i) => i.topic === t);
+    const after = items.filter((i) => i.topic === t);
+    const same = before.length === after.length && before.every((b, n) => b === after[n]);
+    if (same) continue;
+    if (after.length) topics[t] = { status: "answered", at, source };
+    else if (topics[t]?.status === "answered") topics[t] = { status: "unknown", at, source };
+  }
+  const quickChanged = (Object.keys(quick) as (keyof Quick)[]).some((k) => quick[k] !== bg.quick[k]);
+  if (quickChanged && !topics.habits) topics.habits = { status: "answered", at, source };
+  return { ...bg, topics, items: items.slice(0, 200), quick, draft: null, updatedAt: at };
 }
 
 function patchItem(s: InterviewState, itemId: string, patch: Partial<BackgroundItem>): InterviewState {

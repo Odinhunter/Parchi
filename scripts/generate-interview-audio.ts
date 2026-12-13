@@ -29,6 +29,8 @@ const LINES: StringKey[] = [
   "hx.reask",
   "say.hx.ack",
   "say.hx.done",
+  "say.hx.intro",
+  "say.hx.review",
 ];
 
 const root = process.cwd();

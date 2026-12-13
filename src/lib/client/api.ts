@@ -1,5 +1,7 @@
 import type { LanguageCode } from "@/lib/languages";
-import { BackgroundItemSchema, type BackgroundItem, type ItemTopic } from "@/lib/background/schema";
+import { BackgroundItemSchema, FAMILY_RELATIONS, QuickSchema, REACTIONS, SinceSchema, TREATMENTS, type BackgroundItem, type ItemTopic, type Quick } from "@/lib/background/schema";
+import { REVIEW_INTENTS, type ReviewIntent, type ReviewListItem, type ReviewPatch } from "@/lib/background/review";
+import { z } from "zod";
 import { PaperReadingSchema, type PaperReading } from "@/lib/papers/schema";
 import { PlanSchema, type Plan } from "@/lib/plan";
 import { cacheSpeech, getCachedSpeech } from "./db";
@@ -101,6 +103,50 @@ export async function interviewTurn(
     return parsed.success ? [parsed.data] : [];
   });
   return { intent: body.intent as TurnResult["intent"], items };
+}
+
+export interface ReviewResult {
+  intent: ReviewIntent;
+  remove: string[];
+  update: ReviewPatch[];
+  add: BackgroundItem[];
+  quick: Quick;
+}
+
+const PatchSchema = z.object({
+  id: z.string().max(64),
+  since: SinceSchema.optional(),
+  when: SinceSchema.optional(),
+  treatment: z.array(z.enum(TREATMENTS)).max(4).optional(),
+  relations: z.array(z.enum(FAMILY_RELATIONS)).max(6).optional(),
+  reaction: z.array(z.enum(REACTIONS)).max(5).optional(),
+});
+
+/** One spoken change on the interview's review screen, already checked against the words on the server. */
+export async function interviewReview(
+  input: { transcript: string; language: LanguageCode; by: "self" | "family"; answerer: string | null; items: ReviewListItem[] },
+  timeoutMs = 20_000,
+): Promise<ReviewResult> {
+  const res = await request("/api/interview/review", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const body = (await res.json()) as { intent?: unknown; remove?: unknown; update?: unknown; add?: unknown; quick?: unknown };
+  if (!(REVIEW_INTENTS as readonly unknown[]).includes(body.intent)) throw new ApiError("upstream_error");
+  const ids = new Set(input.items.map((i) => i.id));
+  const remove = (Array.isArray(body.remove) ? body.remove : []).filter((id): id is string => typeof id === "string" && ids.has(id));
+  const update = (Array.isArray(body.update) ? body.update : []).flatMap((u) => {
+    const parsed = PatchSchema.safeParse(u);
+    return parsed.success && ids.has(parsed.data.id) ? [parsed.data] : [];
+  });
+  const add = (Array.isArray(body.add) ? body.add : []).flatMap((i) => {
+    const parsed = BackgroundItemSchema.safeParse(i);
+    return parsed.success ? [parsed.data] : [];
+  });
+  const quick = QuickSchema.safeParse(body.quick);
+  return { intent: body.intent as ReviewIntent, remove, update, add, quick: quick.success ? quick.data : {} };
 }
 
 export async function extract(input: { transcript: string; english: string; language: LanguageCode }) {

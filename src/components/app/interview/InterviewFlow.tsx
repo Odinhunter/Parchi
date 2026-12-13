@@ -6,7 +6,8 @@ import { player } from "@/lib/audio/player";
 import { NeedsTapError, Recorder, recordingSupported } from "@/lib/audio/recorder";
 import { CONDITION_CHIPS, FAMILY_CHIPS } from "@/lib/background/lexicon";
 import { BLOOD_GROUPS, ITEM_TOPICS, TOPICS, type Background, type BackgroundItem, type ItemTopic, type Source, type Topic } from "@/lib/background/schema";
-import { interviewTurn, transcribeAnswer } from "@/lib/client/api";
+import { applyReviewChange, type ReviewListItem } from "@/lib/background/review";
+import { interviewReview, interviewTurn, transcribeAnswer, type ReviewResult } from "@/lib/client/api";
 import {
   asksHabits,
   asksPregnancy,
@@ -25,8 +26,9 @@ import { htmlLang, type LanguageCode } from "@/lib/languages";
 import type { Person } from "@/lib/people";
 import appStyles from "../app.module.css";
 import type { Meter } from "../meter";
-import { both, Icon } from "../ui";
+import { both, Icon, type IconName } from "../ui";
 import { useSpeech } from "../useSpeech";
+import { SpeakControl, type Mic } from "./SpeakControl";
 import { allergyChip, chipSince, conditionChip, itemDetail, itemLabel, localItems, procedureChip } from "./items";
 import styles from "./interview.module.css";
 import { newKin, type KinLine } from "@/lib/background/kin";
@@ -39,7 +41,6 @@ import { newKin, type KinLine } from "@/lib/background/kin";
  * every change, so closing at any point loses nothing.
  */
 
-type Mic = "idle" | "listening" | "thinking";
 /** The clock, read only in event handlers and effects. */
 const nowMs = () => Date.now();
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
@@ -80,8 +81,12 @@ export function InterviewFlow({
 }) {
   const [state, dispatch] = useReducer(reduce, null, () => startInterview({ bg: initial, answerer: presetAnswerer, only }));
   const [now] = useState(nowMs);
-  // The first screen says what happens to the voice, before anything is asked.
-  const [intro, setIntro] = useState(() => Object.keys(initial.topics).length === 0 && !initial.draft && !only);
+  // A first interview opens with two screens: what happens to the voice (and who answers),
+  // then how the call works, spoken aloud.
+  const [intro, setIntro] = useState<"consent" | "how" | null>(() => (Object.keys(initial.topics).length === 0 && !initial.draft && !only ? "consent" : null));
+  const [reviewNotice, setReviewNotice] = useState<"noChange" | "failed" | "question" | null>(null);
+  // What the last change on the review did, named: "Took off Telma 40 · Added BP".
+  const [reviewSummary, setReviewSummary] = useState<string | null>(null);
   const [mic, setMic] = useState<Mic>("idle");
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState("");
@@ -92,7 +97,6 @@ export function InterviewFlow({
   const recorder = useRef<Recorder | null>(null);
   const handsFree = useRef(false);
   const busy = useRef(false);
-  const orbRef = useRef<HTMLButtonElement | null>(null);
   // The latest state and question, for steps that finish after an await.
   const stateRef = useRef(state);
   const promptRef = useRef<{ text: string; spoken: string; key: string } | null>(null);
@@ -120,15 +124,6 @@ export function InterviewFlow({
     const id = window.setTimeout(() => setHiddenUndo(undo), 5000);
     return () => window.clearTimeout(id);
   }, [state.undo]);
-
-  // The voice level drives the orb's rings without re-rendering (see meter.ts).
-  useEffect(
-    () =>
-      meter.subscribe(({ level }) => {
-        orbRef.current?.style.setProperty("--level", String(Math.min(1, level * 12)));
-      }),
-    [meter],
-  );
 
   // Stop listening if the screen closes.
   useEffect(
@@ -166,6 +161,7 @@ export function InterviewFlow({
       const list = state.pending[phase.topic].map((i) => itemLabel(i, lang)).join(", ");
       return { text: t(lang, "hx.isRight"), spoken: t(lang, "say.hx.noted", { list }), key: `rb:${phase.topic}:${list}` };
     }
+    if (phase.name === "review") return { text: t(lang, "hx.reviewTitle"), spoken: t(lang, "say.hx.review"), key: "review" };
     if (phase.name === "done") return { text: t(lang, "hx.doneTitle"), spoken: t(lang, "say.hx.done"), key: "done" };
     return null;
   }, [phase, family, lang, live, state.pending, fItem]);
@@ -210,6 +206,7 @@ export function InterviewFlow({
     const ph = s.phase;
     const at = nowMs();
     if (ph.name === "readback") return correct(text, via);
+    if (ph.name === "review") return reviewChange(text, via);
     if (ph.name !== "ask") return setMic("idle");
     const bare = bareAnswer(text);
     if (bare === "stop") {
@@ -298,6 +295,84 @@ export function InterviewFlow({
     dispatch({ type: "replacePending", topic: tp, items: [...kept, ...fresh] });
   };
 
+  /**
+   * A spoken or typed change on the review screen, across every topic:
+   * "BP nahi hai, sugar 2010 se hai, aur Telma bhi leta hoon". Read on the
+   * server and checked against the words; with no server, the word lists
+   * still take things off and add common illnesses, allergies and operations.
+   */
+  const reviewChange = async (text: string, via: "voice" | "typed") => {
+    const s = stateRef.current;
+    if (s.phase.name !== "review") return;
+    const at = nowMs();
+    setReviewNotice(null);
+    if (bareAnswer(text) === "yes") {
+      setMic("idle");
+      return dispatch({ type: "finish" });
+    }
+    const local = (): Pick<ReviewResult, "remove" | "update" | "add" | "quick"> => {
+      const remove = s.bg.items
+        .filter((i) => [i.labelEn, i.labelLocal ?? "", itemLabel(i, lang)].some((n) => n.length > 1 && negatedNear(text, n)))
+        .map((i) => i.id);
+      const add = (["conditions", "allergies", "procedures"] as const).flatMap((tp) =>
+        localItems(text, tp, at, { source: source(via), lang }, newId).filter((i) => i.code),
+      );
+      return { remove, update: [], add, quick: {} };
+    };
+    let change: Pick<ReviewResult, "remove" | "update" | "add" | "quick">;
+    if (live) {
+      setMic("thinking");
+      busy.current = true;
+      try {
+        const list: ReviewListItem[] = s.bg.items.map((i) => ({ id: i.id, topic: i.topic, labelEn: i.labelEn, labelLocal: i.labelLocal, code: i.code }));
+        const r = await interviewReview({ transcript: text, language: lang, by: s.answerer?.by ?? "self", answerer: s.answerer?.name ?? null, items: list });
+        if (r.intent === "urgent") return dispatch({ type: "urgent" });
+        if (r.intent === "question") {
+          setReviewNotice("question");
+          void say(t(lang, "hx.question"), lang);
+          return;
+        }
+        if (r.intent === "none") return;
+        const by = s.answerer?.by ?? "self";
+        change = { ...r, add: r.add.map((i) => ({ ...i, source: { ...i.source, via, by, answerer: by === "family" ? (s.answerer?.name ?? null) : null } })) };
+      } catch {
+        if (via !== "typed") {
+          setReviewNotice("failed");
+          return;
+        }
+        change = local();
+      } finally {
+        busy.current = false;
+        setMic("idle");
+      }
+    } else {
+      change = local();
+    }
+    setMic("idle");
+    const items = applyReviewChange(s.bg.items, change);
+    const quick = { ...s.bg.quick, ...change.quick };
+    const same = items.length === s.bg.items.length && items.every((i, n) => i === s.bg.items[n]) && Object.keys(change.quick).length === 0;
+    if (same) return setReviewNotice("noChange");
+    setReviewSummary(summarize(s.bg.items, items, s.bg.quick.bloodGroup !== quick.bloodGroup ? quick.bloodGroup : undefined));
+    dispatch({ type: "reviewChange", items, quick, source: source(via), at });
+  };
+
+  /** Names what a change did, so a change that only partly worked is plain to see. */
+  const summarize = (before: BackgroundItem[], after: BackgroundItem[], blood?: string): string => {
+    const names = (list: BackgroundItem[]) => list.map((i) => itemLabel(i, lang)).join(", ");
+    const removed = before.filter((b) => !after.some((a) => a.id === b.id));
+    const added = after.filter((a) => !before.some((b) => b.id === a.id));
+    const changed = after.filter((a) => before.some((b) => b.id === a.id && b !== a));
+    return [
+      removed.length ? t(lang, "hx.rv.removed", { list: names(removed) }) : null,
+      added.length ? t(lang, "hx.rv.added", { list: names(added) }) : null,
+      changed.length ? t(lang, "hx.rv.changed", { list: names(changed) }) : null,
+      blood ? t(lang, "hx.rv.blood", { group: blood === "unknown" ? t(lang, "hx.dontKnow") : blood }) : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  };
+
   // ----- Listening -----
 
   const stopListening = async () => {
@@ -339,12 +414,13 @@ export function InterviewFlow({
     const rec = new Recorder();
     recorder.current = rec;
     const s = stateRef.current;
-    // Yes/no and follow-ups end after a short pause; open answers get a little longer.
+    // Yes/no and follow-ups end after a short pause; open answers get a little longer, changes on the review longest.
     const short = s.phase.name === "ask" && s.phase.step.kind !== "more";
+    const pause = short ? 0.9 : s.phase.name === "review" ? 1.8 : 1.3;
     try {
       await rec.start({
         maxSec: 30,
-        silenceSec: short ? 0.9 : 1.3,
+        silenceSec: pause,
         leadSec: 7,
         mustRun: !fromTap,
         onLevel: (level, elapsed) => meter.set(level, elapsed),
@@ -385,6 +461,7 @@ export function InterviewFlow({
 
   const tapMic = () => {
     player.unlock();
+    setReviewNotice(null);
     if (mic === "listening") return void stopListening();
     if (mic === "thinking") return;
     if (speaking) player.stop();
@@ -417,10 +494,19 @@ export function InterviewFlow({
     </button>
   );
 
-  if (intro || phase.name === "who") {
+  if (intro === "how" && phase.name !== "who") {
+    return <HowItWorks lang={lang} say={say} close={close} onStart={() => {
+      player.unlock();
+      // The tap that starts the questions also lets the phone listen after each one without another tap.
+      handsFree.current = true;
+      setIntro(null);
+    }} />;
+  }
+
+  if (intro === "consent" || phase.name === "who") {
     const choose = (a: Answerer | null) => {
       player.unlock();
-      setIntro(false);
+      setIntro(intro ? "how" : null);
       if (a) dispatch({ type: "who", answerer: a, at: nowMs() });
     };
     return (
@@ -476,6 +562,158 @@ export function InterviewFlow({
             </a>
             <button type="button" className={appStyles.ghostBtn} onClick={() => dispatch({ type: "resume" })}>
               {t(lang, "hx.urgentContinue")}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase.name === "review") {
+    const q = state.bg.quick;
+    const habitWord = (v: string | undefined) =>
+      v === "yes" ? t(lang, "hx.h.yes") : v === "past" ? t(lang, "hx.h.past") : v === "no" ? t(lang, "hx.h.no") : v === "declined" ? t(lang, "hx.preferNot") : null;
+    const pregWord = (v: string | undefined) =>
+      v === "pregnant" ? t(lang, "hx.pg.pregnant") : v === "breastfeeding" ? t(lang, "hx.pg.breastfeeding") : habitWord(v);
+    const quickRows: Array<[string, string | null]> = [
+      [t(lang, "hx.rv.bloodGroup"), q.bloodGroup ? (q.bloodGroup === "unknown" ? t(lang, "hx.dontKnow") : q.bloodGroup) : null],
+      [t(lang, "hx.rv.tobacco"), habitWord(q.tobacco)],
+      [t(lang, "hx.rv.alcohol"), habitWord(q.alcohol)],
+      [t(lang, "hx.rv.pregnancy"), pregWord(q.pregnancy)],
+    ];
+    const statusText = (tp: Topic) => {
+      const st = state.bg.topics[tp]?.status;
+      return st && st !== "answered" ? t(lang, `hx.status.${st}` as StringKey) : t(lang, "hx.rv.notAsked");
+    };
+    // Notices from listening (nothing heard, server not reached) show here too.
+    const heard = reviewNotice ?? (state.notice === "noSpeech" ? "noSpeech" : state.notice === "failed" ? "failed" : null);
+    const reviewNoticeText =
+      heard === "noChange"
+        ? t(lang, "hx.reviewNoChange")
+        : heard === "failed"
+          ? t(lang, "hx.failed")
+          : heard === "question"
+            ? t(lang, "hx.question")
+            : heard === "noSpeech"
+              ? t(lang, "hx.reask")
+              : null;
+    return (
+      <div className={styles.shell} lang={htmlLang(lang)}>
+        <div className={styles.top}>
+          {close}
+          <span className={styles.progressText}>{firstName(person.name)}</span>
+        </div>
+        <div className={styles.scroll}>
+          <div className={styles.ask}>
+            <h1 className={styles.question}>{t(lang, "hx.reviewTitle")}</h1>
+            <p className={styles.note}>{t(lang, "hx.reviewLead", { speak: t(lang, "hx.speak") })}</p>
+          </div>
+          {TOPICS.map((tp) => {
+            const items = isItemTopic(tp) ? state.bg.items.filter((i) => i.topic === tp) : [];
+            const shown = tp === "habits" ? quickRows.filter(([, v]) => v) : [];
+            return (
+              <section key={tp} className={styles.reviewGroup} aria-labelledby={`rv-${tp}`}>
+                <div className={styles.reviewHead}>
+                  <h2 id={`rv-${tp}`} className={styles.reviewTitle}>
+                    {t(lang, `hx.topic.${tp}` as StringKey)}
+                  </h2>
+                  <button
+                    type="button"
+                    className={styles.action}
+                    onClick={() => dispatch({ type: "reopen", topic: tp })}
+                    aria-label={both(lang, "hx.changeTopic", { topic: t(lang, `hx.topic.${tp}` as StringKey) })}
+                  >
+                    {t(lang, "hx.change")}
+                  </button>
+                </div>
+                {items.length > 0 ? (
+                  <ul className={styles.noted}>
+                    {items.map((item) => (
+                      <li key={item.id} className={styles.notedRow}>
+                        <span className={styles.notedText}>
+                          <span className={styles.notedName}>{itemLabel(item, lang)}</span>
+                          {itemDetail(item, lang) && <span className={styles.notedDetail}>{itemDetail(item, lang)}</span>}
+                        </span>
+                        <button
+                          type="button"
+                          className={styles.removeBtn}
+                          onClick={() => {
+                            setReviewSummary(t(lang, "hx.rv.removed", { list: itemLabel(item, lang) }));
+                            dispatch({ type: "reviewRemove", itemId: item.id, at: nowMs() });
+                          }}
+                          aria-label={t(lang, "hx.remove", { name: itemLabel(item, lang) })}
+                        >
+                          <Icon name="close" size={18} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : shown.length > 0 ? (
+                  <ul className={styles.noted}>
+                    {shown.map(([label, value]) => (
+                      <li key={label} className={styles.notedRow}>
+                        <span className={styles.notedText}>
+                          <span className={styles.notedDetail}>{label}</span>
+                          <span className={styles.notedName}>{value}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={styles.reviewEmpty}>{statusText(tp)}</p>
+                )}
+              </section>
+            );
+          })}
+          {typing && (
+            <form
+              className={styles.typeRow}
+              onSubmit={(e) => {
+                e.preventDefault();
+                submitTyped();
+              }}
+            >
+              <label className={appStyles.srOnly} htmlFor="hx-type">
+                {t(lang, "hx.typeLabel")}
+              </label>
+              <input
+                id="hx-type"
+                className={styles.input}
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+                maxLength={300}
+                autoFocus
+                enterKeyHint="send"
+                placeholder={t(lang, "hx.typeLabel")}
+              />
+              <button type="submit" className={styles.sendBtn} disabled={!typed.trim()}>
+                {t(lang, "hx.send")}
+              </button>
+            </form>
+          )}
+        </div>
+        <div className={styles.footer}>
+          {state.reviewUndo && (
+            <div className={styles.undoBar} role="status">
+              <span>{reviewSummary}</span>
+              <button type="button" className={styles.undoBtn} onClick={() => dispatch({ type: "reviewUndo" })}>
+                {t(lang, "hx.undo")}
+              </button>
+            </div>
+          )}
+          {reviewNoticeText && (
+            <p className={styles.notice} role="status">
+              {reviewNoticeText}
+            </p>
+          )}
+          {micBlocked && <p className={styles.notice}>{t(lang, "hx.micBlocked")}</p>}
+          {canListen && <SpeakControl lang={lang} mic={mic} meter={meter} onTap={tapMic} hint="hx.reviewHint" quiet />}
+          <button type="button" className={appStyles.primaryBtn} disabled={mic !== "idle"} onClick={() => dispatch({ type: "finish" })}>
+            {t(lang, "hx.reviewSave")}
+          </button>
+          <div className={styles.actions}>
+            <button type="button" className={styles.action} onClick={() => setTyping((v) => !v)} aria-expanded={typing}>
+              {t(lang, "hx.typeInstead")}
             </button>
           </div>
         </div>
@@ -638,7 +876,6 @@ export function InterviewFlow({
               <span className={styles.notedName}>{itemLabel(item, lang)}</span>
               {itemDetail(item, lang) && <span className={styles.notedDetail}>{itemDetail(item, lang)}</span>}
             </span>
-            {item.unsure && <span className={appStyles.checkTag}>{t(lang, "pleaseCheck")}</span>}
             {phase.name === "readback" && (
               <button
                 type="button"
@@ -657,11 +894,8 @@ export function InterviewFlow({
   const addChip = (make: (b: { id: string; source: ReturnType<typeof source>; lang: LanguageCode }) => BackgroundItem) =>
     toggle(make({ id: newId(), source: source("tap"), lang }));
 
-  const orbLabel =
-    mic === "listening" ? t(lang, "hx.listening") : mic === "thinking" ? t(lang, "hx.thinking") : speaking ? t(lang, "hx.speakingNow") : t(lang, "hx.tapToAnswer");
-
   return (
-    <div className={styles.shell} lang={htmlLang(lang)}>
+    <div className={phase.name === "ask" && canListen ? `${styles.shell} ${styles.shellAsk}` : styles.shell} lang={htmlLang(lang)}>
       <div className={styles.top}>
         {close}
         {dots}
@@ -766,25 +1000,7 @@ export function InterviewFlow({
             </div>
           </div>
         ) : (
-          <>
-            {canListen && (
-              <button
-                ref={orbRef}
-                type="button"
-                className={`${styles.orb} ${mic === "listening" ? styles.orbListening : ""} ${mic === "thinking" ? styles.orbThinking : ""}`}
-                onClick={tapMic}
-                aria-label={orbLabel}
-              >
-                <span className={styles.rings} aria-hidden="true" />
-                <Icon name="mic" size={40} />
-              </button>
-            )}
-            {canListen && (
-              <p className={styles.state} aria-live="polite">
-                {orbLabel}
-              </p>
-            )}
-          </>
+          canListen && <SpeakControl lang={lang} mic={mic} meter={meter} onTap={tapMic} hint="hx.hintAsk" />
         )}
         <div className={styles.actions}>
           <button type="button" className={styles.action} onClick={() => setTyping((v) => !v)} aria-expanded={typing}>
@@ -794,6 +1010,65 @@ export function InterviewFlow({
             {t(lang, "hx.skipTopic")}
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * How the call works, spoken aloud as it appears: a few questions, answered
+ * from memory, by speaking when each question ends, and everything can be
+ * changed at the end.
+ */
+function HowItWorks({
+  lang,
+  say,
+  close,
+  onStart,
+}: {
+  lang: LanguageCode;
+  say: (text: string, lang: LanguageCode) => Promise<void>;
+  close: React.ReactNode;
+  onStart: () => void;
+}) {
+  const spoken = useRef(false);
+  useEffect(() => {
+    if (spoken.current) return;
+    spoken.current = true;
+    void say(t(lang, "say.hx.intro"), lang);
+  }, [say, lang]);
+  const steps: Array<[IconName, StringKey]> = [
+    ["list", "hx.how1"],
+    ["clock", "hx.how2"],
+    ["mic", "hx.how3"],
+    ["check", "hx.how4"],
+  ];
+  return (
+    <div className={styles.shell} lang={htmlLang(lang)}>
+      <div className={styles.top}>{close}</div>
+      <div className={styles.scroll}>
+        <div className={styles.ask}>
+          <h1 className={styles.title}>{t(lang, "hx.howTitle")}</h1>
+          <button type="button" className={styles.hear} onClick={() => void say(t(lang, "say.hx.intro"), lang)} aria-label={both(lang, "hx.hearAgain")}>
+            <Icon name="speaker" size={18} /> {t(lang, "hx.hearAgain")}
+          </button>
+        </div>
+        <ol className={styles.how}>
+          {steps.map(([icon, key]) => (
+            <li key={key} className={styles.howStep}>
+              <span className={styles.howIcon} aria-hidden="true">
+                <Icon name={icon} size={22} />
+              </span>
+              <span className={styles.howText}>{t(lang, key)}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className={styles.footer}>
+        <button type="button" className={appStyles.primaryBtn} onClick={onStart}>
+          <Icon name="mic" size={22} />
+          {t(lang, "hx.howStart")}
+        </button>
       </div>
     </div>
   );

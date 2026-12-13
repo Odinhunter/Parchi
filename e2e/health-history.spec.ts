@@ -19,6 +19,9 @@ test("a tap-only health history reaches the doctor card and survives a reload", 
   // Not the phone holder, so it asks who is answering: Rohan himself, or Lakshmi, named as his mother.
   await expect(page.getByRole("button", { name: "Me, Lakshmi (mother)" })).toBeVisible();
   await page.getByRole("button", { name: "Rohan", exact: true }).click();
+  // How the call works, before the first question.
+  await expect(page.getByRole("heading", { name: "How the call works" })).toBeVisible();
+  await page.getByRole("button", { name: "Start the questions" }).click();
 
   // Illnesses: tap two, answer the follow-ups, confirm.
   await expect(page.getByRole("heading", { name: /long-term illness/ })).toBeVisible();
@@ -59,6 +62,15 @@ test("a tap-only health history reaches the doctor card and survives a reload", 
   await page.getByRole("button", { name: "No", exact: true }).click();
   await page.getByRole("button", { name: "B+", exact: true }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  // Everything on one screen to check; take something off, put it back, then save.
+  await expect(page.getByRole("heading", { name: "Check everything" })).toBeVisible();
+  await expect(page.getByText("Telma 40")).toBeVisible();
+  await page.getByRole("button", { name: "Remove Telma 40" }).click();
+  await expect(page.getByText("Telma 40", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText("B+")).toBeVisible();
+  await page.getByRole("button", { name: "All correct, save" }).click();
   await expect(page.getByRole("heading", { name: "Health history saved" })).toBeVisible();
   await page.getByRole("button", { name: "See doctor card" }).click();
 
