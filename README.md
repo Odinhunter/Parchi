@@ -120,13 +120,17 @@ docker compose up --build
   (MIT), collected from an online pharmacy and not checked by a pharmacist.
 - **Prescription photo:** medicine names are read from the paper and matched
   against what the doctor said. Unclear names are flagged for checking.
-- **Your data stays on the phone:** the family profile, visits, recordings and
-  photos are stored in the browser (IndexedDB), with no account needed.
-- **Optional cloud backup:** a family can sign in from Settings to back up its
-  records and open them on another phone (Supabase Postgres in Mumbai, row-level
-  security per family; recordings and photos stay on the phone). Off unless
-  `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are set; without them, moving
-  phones works with a records PDF instead.
+- **Phone first, always backed up:** the family profile, visits, recordings and
+  photos are stored in the browser (IndexedDB), so the app keeps working when
+  the internet or the backup is down. Every family's records (not recordings or
+  photos) are also backed up to an account (email and password, one per
+  family) on Supabase Postgres in Mumbai, with row-level security per family.
+  Onboarding ends with creating the account; a family set up while the backup
+  was unreachable is asked for one once it is back. Signing out backs up the
+  last changes, then removes the records from the phone. The sample family
+  needs no account. Cloud is off unless `SUPABASE_URL` and
+  `SUPABASE_PUBLISHABLE_KEY` are set; without them, moving phones works with a
+  records PDF instead.
 
 ## Develop
 

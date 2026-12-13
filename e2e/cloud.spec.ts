@@ -132,3 +132,83 @@ test("backs up on one phone and opens the same records on another", async ({ bro
   await a.context.close();
   await b.context.close();
 });
+
+test("a new family needs an account; signing out backs up and clears the phone", async ({ browser }) => {
+  test.skip(!live, "set CLOUD_E2E=on against a server with Supabase");
+  test.setTimeout(120_000);
+  const email = `parchi.e2e.new.${Date.now()}@example.com`;
+  const password = "e2e-test-password-1";
+
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const noErrors = watchForErrors(page);
+  await page.goto("./start");
+  await page.getByRole("button", { name: "Set up my family" }).click();
+  await page.getByLabel("Name").fill("Asha Rao");
+  await page.getByLabel("Birthday").fill("1990-07-01");
+  await page.getByRole("button", { name: "Female", exact: true }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByRole("button", { name: "Just me for now" }).click();
+
+  // The last step is the account; there is no way past it without one.
+  await expect(page.getByRole("heading", { name: "Save your family's records" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel" })).toHaveCount(0);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel(/^Password/).fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/app/, { timeout: 30_000 });
+
+  await openSettings(page);
+  await expect(page.getByText(/^Backed up at /)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(`Backing up to ${email}`)).toBeVisible();
+
+  // Signing out removes the family from this phone and goes back to onboarding.
+  await page.getByRole("button", { name: "Sign out and remove records from this phone" }).click();
+  await expect(page).toHaveURL(/\/start/, { timeout: 30_000 });
+
+  // Signing in brings the family back.
+  await page.getByRole("button", { name: "Already use Parchi? Sign in" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel(/^Password/).fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/app/, { timeout: 30_000 });
+  await openSettings(page);
+  await expect(page.getByText("Asha Rao").first()).toBeVisible();
+  noErrors();
+  await context.close();
+});
+
+test("a family set up while the backup was unreachable is asked for an account once it is back", async ({ browser }) => {
+  test.skip(!live, "set CLOUD_E2E=on against a server with Supabase");
+  test.setTimeout(120_000);
+  const email = `parchi.e2e.gate.${Date.now()}@example.com`;
+  const password = "e2e-test-password-1";
+
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const noErrors = watchForErrors(page);
+  // The backup is out: setup finishes on the phone, with no account step.
+  const outage = (route: import("@playwright/test").Route) => route.fulfill({ json: { sarvam: false, cloud: false } });
+  await page.route("**/api/status", outage);
+  await page.goto("./start");
+  await page.getByRole("button", { name: "Set up my family" }).click();
+  await page.getByLabel("Name").fill("Ravi Kumar");
+  await page.getByLabel("Birthday").fill("1985-03-14");
+  await page.getByRole("button", { name: "Male", exact: true }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByRole("button", { name: "Just me for now" }).click();
+  await expect(page).toHaveURL(/\/app/, { timeout: 30_000 });
+
+  // The backup is back: the family's records wait behind the account screen.
+  await page.unroute("**/api/status", outage);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Save your family's records" })).toBeVisible({ timeout: 20_000 });
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel(/^Password/).fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Save your family's records" })).toHaveCount(0, { timeout: 20_000 });
+  await openSettings(page);
+  await expect(page.getByText(/^Backed up at /)).toBeVisible({ timeout: 20_000 });
+  noErrors();
+  await context.close();
+});
