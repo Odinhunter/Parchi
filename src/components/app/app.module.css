@@ -538,6 +538,20 @@
   font-weight: 600;
 }
 
+/* A row with a second line under its name (Tests over time). */
+.historyText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.historySub {
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+}
+
 .nextCard {
   display: flex;
   align-items: center;
@@ -2983,4 +2997,31 @@ button.openCheck {
   color: var(--c-danger);
   font-size: var(--t-sm);
   line-height: 1.45;
+}
+
+/* Doctor card: the same test across reports, one line each. */
+.dcTrends {
+  margin-bottom: var(--s-4);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.dcTrendsTitle {
+  margin: 0 0 var(--s-2);
+  color: var(--c-ink-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.dcTrend {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dcTrendLine {
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
 }

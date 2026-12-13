@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 820" role="img" aria-label="Sample lab report for Lakshmi, June 2026 (made up)">
+  <title>Sample lab report (made up for the Parchi demo)</title>
+  <!-- A printed lab report as families keep them. Everything on it is made up:
+       the lab, the doctor and the patient. -->
+  <rect width="600" height="820" fill="#fdfdfb"/>
+  <rect x="0" y="0" width="600" height="96" fill="#1f4e79"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#ffffff">
+    <text x="28" y="44" font-size="26" font-weight="bold">Sample Diagnostics Lab</text>
+    <text x="28" y="68" font-size="13">NABL format · Made up for the Parchi demo · Not a real lab</text>
+    <text x="572" y="44" font-size="13" text-anchor="end">Jaipur</text>
+    <text x="572" y="64" font-size="12" text-anchor="end">Ph. 00000 00000</text>
+  </g>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#222" font-size="13">
+    <text x="28" y="130"><tspan font-weight="bold">Patient:</tspan> Mrs. Lakshmi Sharma</text>
+    <text x="28" y="152"><tspan font-weight="bold">Age / Sex:</tspan> 58 Y / F</text>
+    <text x="28" y="174"><tspan font-weight="bold">Ref. by:</tspan> Dr. A. K. Verma</text>
+    <text x="360" y="130"><tspan font-weight="bold">Sample ID:</tspan> 000000</text>
+    <text x="360" y="152"><tspan font-weight="bold">Collected:</tspan> 20/06/2026</text>
+    <text x="360" y="174"><tspan font-weight="bold">Reported:</tspan> 20/06/2026</text>
+  </g>
+  <line x1="28" y1="192" x2="572" y2="192" stroke="#1f4e79" stroke-width="2"/>
+  <text x="300" y="222" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f4e79">BIOCHEMISTRY REPORT</text>
+
+  <g font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#555" font-weight="bold">
+    <text x="28" y="258">Test</text>
+    <text x="300" y="258">Result</text>
+    <text x="390" y="258">Unit</text>
+    <text x="470" y="258">Ref. Range</text>
+  </g>
+  <line x1="28" y1="268" x2="572" y2="268" stroke="#ccc"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#222">
+    <text x="28" y="298">HbA1c</text>
+    <text x="300" y="298" font-weight="bold">7.3 H</text>
+    <text x="390" y="298">%</text>
+    <text x="470" y="298">4.0 - 5.6</text>
+
+    <text x="28" y="334">Glucose, Fasting</text>
+    <text x="300" y="334" font-weight="bold">138 H</text>
+    <text x="390" y="334">mg/dL</text>
+    <text x="470" y="334">70 - 100</text>
+
+    <text x="28" y="370">Haemoglobin</text>
+    <text x="300" y="370" font-weight="bold">11.8 L</text>
+    <text x="390" y="370">g/dL</text>
+    <text x="470" y="370">12.0 - 15.5</text>
+
+    <text x="28" y="406">LDL Cholesterol</text>
+    <text x="300" y="406" font-weight="bold">121 H</text>
+    <text x="390" y="406">mg/dL</text>
+    <text x="470" y="406">&lt; 100</text>
+
+    <text x="28" y="442">TSH</text>
+    <text x="300" y="442">3.1</text>
+    <text x="390" y="442">µIU/mL</text>
+    <text x="470" y="442">0.4 - 4.5</text>
+  </g>
+  <line x1="28" y1="462" x2="572" y2="462" stroke="#ccc"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#333">
+    <text x="28" y="496"><tspan font-weight="bold">Impression:</tspan> Type 2 diabetes mellitus.</text>
+  </g>
+
+  <g font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#666">
+    <text x="28" y="740">*** End of report ***</text>
+    <text x="572" y="740" text-anchor="end">Pathologist (sample)</text>
+    <text x="300" y="790" text-anchor="middle">This report is made up for a demo. It is not a real result.</text>
+  </g>
+</svg>

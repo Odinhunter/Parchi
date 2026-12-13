@@ -10,14 +10,28 @@ export function HistoryView({
   lang,
   visits,
   onOpen,
+  testReports = 0,
+  onTests,
 }: {
   lang: LanguageCode;
   /** This person's visits only, newest first. */
   visits: Visit[];
   onOpen: (id: string) => void;
+  /** Checked papers with test results; with any, a row opens their tests over time. */
+  testReports?: number;
+  onTests?: () => void;
 }) {
   return (
     <div className={styles.body}>
+      {testReports > 0 && onTests && (
+        <button type="button" className={styles.historyRow} onClick={onTests}>
+          <span className={styles.historyText}>
+            <span className={styles.historyName}>{t(lang, "lab.row")}</span>
+            <span className={styles.historySub}>{testReports === 1 ? t(lang, "lab.rowNoteOne") : t(lang, "lab.rowNote", { n: testReports })}</span>
+          </span>
+          <Icon name="chevron" size={20} />
+        </button>
+      )}
 
       {visits.length === 0 ? (
         <div className={styles.empty}>

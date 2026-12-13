@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 820" role="img" aria-label="Sample lab report for Lakshmi, March 2026 (made up)">
+  <title>Sample lab report (made up for the Parchi demo)</title>
+  <!-- A second made-up lab, printing test names its own way, so the demo shows
+       the same tests matched across labs. Everything on it is made up. -->
+  <rect width="600" height="820" fill="#fcfcf8"/>
+  <rect x="0" y="0" width="600" height="8" fill="#2f6b3a"/>
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#2f6b3a">
+    <text x="300" y="54" font-size="28" font-weight="bold" text-anchor="middle">City Care Pathology</text>
+    <text x="300" y="78" font-size="13" text-anchor="middle" fill="#444">Made up for the Parchi demo · Not a real lab · Jaipur</text>
+  </g>
+  <line x1="28" y1="96" x2="572" y2="96" stroke="#2f6b3a" stroke-width="1.5"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#222" font-size="13">
+    <text x="28" y="126"><tspan font-weight="bold">Name:</tspan> Smt. Lakshmi Sharma</text>
+    <text x="28" y="148"><tspan font-weight="bold">Age/Gender:</tspan> 58 Yrs / Female</text>
+    <text x="28" y="170"><tspan font-weight="bold">Referred by:</tspan> Dr. A. K. Verma</text>
+    <text x="360" y="126"><tspan font-weight="bold">Lab No.:</tspan> CC-0000</text>
+    <text x="360" y="148"><tspan font-weight="bold">Sample date:</tspan> 14-03-2026</text>
+    <text x="360" y="170"><tspan font-weight="bold">Report date:</tspan> 14-03-2026</text>
+  </g>
+
+  <rect x="28" y="190" width="544" height="30" fill="#e8f1e9"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#2f6b3a" font-weight="bold">
+    <text x="36" y="210">INVESTIGATION</text>
+    <text x="286" y="210">OBSERVED VALUE</text>
+    <text x="400" y="210">UNITS</text>
+    <text x="470" y="210">BIO. REF. INTERVAL</text>
+  </g>
+
+  <g font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#222">
+    <text x="36" y="254">Glycosylated Haemoglobin</text>
+    <text x="286" y="254" font-weight="bold">6.8 *H</text>
+    <text x="400" y="254">%</text>
+    <text x="470" y="254">4.0-5.6</text>
+
+    <text x="36" y="290">Fasting Blood Sugar</text>
+    <text x="286" y="290" font-weight="bold">124 *H</text>
+    <text x="400" y="290">mg/dl</text>
+    <text x="470" y="290">70-110</text>
+
+    <text x="36" y="326">Hb</text>
+    <text x="286" y="326" font-weight="bold">11.9 *L</text>
+    <text x="400" y="326">gm/dl</text>
+    <text x="470" y="326">12.0-15.0</text>
+
+    <text x="36" y="362">S. Creatinine</text>
+    <text x="286" y="362">0.9</text>
+    <text x="400" y="362">mg/dl</text>
+    <text x="470" y="362">0.6-1.2</text>
+
+    <text x="36" y="398">TSH</text>
+    <text x="286" y="398">3.4</text>
+    <text x="400" y="398">µIU/ml</text>
+    <text x="470" y="398">0.35-5.50</text>
+  </g>
+  <line x1="28" y1="420" x2="572" y2="420" stroke="#cfd8d0"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#666">
+    <text x="28" y="740">--- End of report ---</text>
+    <text x="572" y="740" text-anchor="end">Consultant Pathologist (sample)</text>
+    <text x="300" y="790" text-anchor="middle">This report is made up for a demo. It is not a real result.</text>
+  </g>
+</svg>
