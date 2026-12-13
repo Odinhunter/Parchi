@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchLiveAvailable } from "@/lib/client/api";
-import { recordDeletes, signOut as cloudSignOut } from "@/lib/client/cloud";
+import { recordDeletes, signOut as cloudSignOut, syncNow as cloudSyncNow } from "@/lib/client/cloud";
+import type { ApiErrorCode } from "@/lib/api-errors";
 import { deletesForPerson } from "@/lib/cloud/sync-core";
 import * as db from "@/lib/client/db";
 import { addSampleFamily, hasProfile, removeSampleFamily } from "@/lib/client/profile";
@@ -187,6 +188,19 @@ export function useAppData() {
     await reloadPapers();
   }, [applySettings, reloadPapers]);
 
+  /**
+   * Signing out of the family's account: the last changes are backed up first,
+   * then the family's records leave this phone (they stay in the account), so
+   * the next person to use the phone does not see them. If the backup cannot
+   * finish, nothing is removed and the phone stays signed in.
+   */
+  const signOutAndClear = useCallback(async (): Promise<ApiErrorCode | null> => {
+    const synced = await cloudSyncNow();
+    if (!synced.ok) return synced.needsChoice ? "upstream_error" : synced.code;
+    await clearEverything();
+    return null;
+  }, [clearEverything]);
+
   /** Reads everything again from this phone's storage (after records arrived from the backup). */
   const reloadAll = useCallback(async () => {
     const s = await db.loadSettings();
@@ -237,6 +251,7 @@ export function useAppData() {
     unmarkTaken,
     isJustTaken,
     clearEverything,
+    signOutAndClear,
     cloud,
   };
 }

@@ -38,6 +38,7 @@ import type { Paper } from "@/lib/papers/schema";
 import type { Draft, Visit } from "@/lib/types";
 import styles from "./app.module.css";
 import { AppHeader, TabBar, type Tab } from "./chrome";
+import { CloudSection } from "./views/CloudSection";
 import { useAppData } from "./useAppData";
 import { useSpeech } from "./useSpeech";
 import { flagSimilar, pickCandidate } from "@/lib/medicine-resolve";
@@ -129,6 +130,8 @@ export default function VoiceApp() {
   const [micBusy, setMicBusy] = useState(false);
   // Back on the photo or read-back screen asks before the visit is thrown away.
   const [askDiscard, setAskDiscard] = useState(false);
+  // The account screen was put off for this session because the backup could not be reached; it asks again on next open.
+  const [gatePutOff, setGatePutOff] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   /** The unclear medicine name being compared with the paper, if the check sheet is open. */
   const [checking, setChecking] = useState<{ visitId: string; medicineId: string } | null>(null);
@@ -584,6 +587,13 @@ export default function VoiceApp() {
   const onClearEverything = useCallback(async () => {
     await data.clearEverything();
     router.replace("/start");
+  }, [data, router]);
+
+  /** Signs out of the family's account; the records leave this phone, so onboarding comes next. */
+  const onSignOutAndClear = useCallback(async () => {
+    const code = await data.signOutAndClear();
+    if (!code) router.replace("/start");
+    return code;
   }, [data, router]);
 
   const onDropSample = useCallback(async () => {
@@ -1047,6 +1057,7 @@ export default function VoiceApp() {
           onAddPerson={() => go({ name: "person", personId: null, from: "settings" })}
           onDropSample={() => void onDropSample()}
           onClearEverything={() => void onClearEverything()}
+          onSignOutAndClear={onSignOutAndClear}
           cloud={data.cloud}
         />
       );
@@ -1086,6 +1097,35 @@ export default function VoiceApp() {
 
   const dark = view.name === "listening" || view.name === "sampleListening";
   const tone = activePerson ? personTone(people, activePerson.id) : 0;
+
+  // A family's own records need an account: until this phone is signed in (or
+  // has chosen between its records and the account's), only this screen shows.
+  // The sample family needs no account. When the backup can't be reached
+  // (offline, or switched off), cloud status is "off" and the app works as usual.
+  const cloudStatus = data.cloud.status.name;
+  if (!gatePutOff && (cloudStatus === "signedOut" || cloudStatus === "needsChoice") && people.some((p) => !p.sample)) {
+    return (
+      <div className={styles.app} lang={htmlLang(screenLang)} data-tone={tone}>
+        <div className={styles.viewport}>
+          <AppHeader lang={screenLang} title={t(screenLang, "onb.account")} onBack={null} large />
+          <main className={styles.body}>
+            <CloudSection
+              lang={uiLang}
+              status={data.cloud.status}
+              required
+              onSignIn={data.cloud.signIn}
+              onSyncNow={() => void data.cloud.syncNow()}
+              onReplace={() => void data.cloud.replaceWithBackup()}
+              onSignOut={() => void data.cloud.signOut()}
+              onSignOutAndClear={onSignOutAndClear}
+              onContinueHere={() => setGatePutOff(true)}
+            />
+          </main>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`${styles.app} ${dark ? styles.dark : ""}`} lang={htmlLang(screenLang)} data-tone={tone} data-dark={dark ? "" : undefined}>
       <ViewTransition

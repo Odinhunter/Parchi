@@ -18,15 +18,19 @@ import type { PersonInput } from "@/lib/people";
 import sampleAudio from "@/lib/sample-audio.json";
 import styles from "./onboarding.module.css";
 
-type Step = "hello" | "you" | "family";
-const ORDER: Step[] = ["hello", "you", "family"];
+type Step = "hello" | "you" | "family" | "account";
+// With cloud backup on this server, a family's records need an account: the last step makes or opens it.
+const orderFor = (cloudOn: boolean): Step[] => (cloudOn ? ["hello", "you", "family", "account"] : ["hello", "you", "family"]);
 
 const sampleFiles = (sampleAudio as { files: Record<string, string> }).files;
 
 /**
- * First run, in three screens: hello (welcome and language together; each
- * language greets you in its own voice), you, and the family. Nothing here
- * leaves the phone. "Try with a sample family" goes straight into the app.
+ * First run: hello (welcome and language together; each language greets you
+ * in its own voice), you, the family, and (when this server has cloud backup)
+ * the account the family's records are backed up to. The account is required
+ * for a real family; "Try with a sample family" needs none and goes straight
+ * into the app. If the backup can't be reached (offline), setup finishes on
+ * the phone and the app asks for the account once it can.
  * On a new phone, "Already use Parchi? Sign in" brings the family from its
  * cloud backup (when this server has one); without cloud backup, a records
  * PDF from the old phone can be imported instead.
@@ -48,6 +52,9 @@ export default function Onboarding() {
   // Whether this server has cloud backup (sign in), or not (import a PDF instead).
   const [cloudOn, setCloudOn] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
+  // The family waiting for its account, and whether the health-history interview opens next.
+  const [pending, setPending] = useState<{ people: PersonInput[]; interview: boolean } | null>(null);
+  const ORDER = orderFor(cloudOn);
 
   useEffect(() => {
     let cancelled = false;
@@ -121,6 +128,12 @@ export default function Onboarding() {
 
   /** The health-history card: set up with just the phone holder and open the interview straight away. */
   const startInterview = async (you: PersonInput) => {
+    if (cloudOn) {
+      setOwner(you);
+      setPending({ people: [], interview: true });
+      go("account");
+      return;
+    }
     setBusy(true);
     await createProfile(language, you, []);
     router.replace("/app?interview=1");
@@ -128,15 +141,45 @@ export default function Onboarding() {
 
   const finish = async (people: PersonInput[]) => {
     if (!owner) return;
+    if (cloudOn) {
+      setPending({ people, interview: false });
+      go("account");
+      return;
+    }
     setBusy(true);
     await createProfile(language, owner, people);
     router.replace("/app");
   };
 
+  /** The backup can't be reached: set up on the phone; the app asks for the account once it can. */
+  const finishOnPhone = async () => {
+    if (!owner || !pending) return;
+    setBusy(true);
+    await createProfile(language, owner, pending.people);
+    router.replace(pending.interview ? "/app?interview=1" : "/app");
+  };
+
+  /**
+   * The account step: create the account (or sign in to one), then set up the
+   * family on this phone and back it up. Signing in to an account that already
+   * holds another family leaves the choice to the app's sign-in screen.
+   */
+  const saveWithAccount = async (mode: "login" | "signup", email: string, password: string) => {
+    if (!owner || !pending) return null;
+    const signedIn = await signIn(mode, email, password);
+    if (!signedIn.ok) return signedIn.code;
+    setBusy(true);
+    await createProfile(language, owner, pending.people);
+    // A failed first backup is retried by the app (it shows "Sync failed" until it works).
+    await syncNow();
+    router.replace(pending.interview ? "/app?interview=1" : "/app");
+    return null;
+  };
+
   if (!checked) return <div className="app-loading" role="status" aria-label="Loading" />;
 
   const stepNumber = ORDER.indexOf(step);
-  const back = step === "hello" ? null : ORDER[stepNumber - 1];
+  const back = step === "hello" ? null : step === "account" && pending?.interview ? "you" : ORDER[stepNumber - 1];
 
   let content: React.ReactNode;
   switch (step) {
@@ -305,6 +348,21 @@ export default function Onboarding() {
               </button>
             </div>
           )}
+        </div>
+      );
+      break;
+    case "account":
+      content = (
+        <div className={styles.step}>
+          <h1 className={styles.title}>{t(language, "onb.account")}</h1>
+          <CloudSignInForm
+            lang={language}
+            note={t(language, "onb.accountNote")}
+            allowCreate
+            createFirst
+            onSubmit={saveWithAccount}
+            onContinueHere={() => void finishOnPhone()}
+          />
         </div>
       );
       break;

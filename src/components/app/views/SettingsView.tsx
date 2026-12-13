@@ -22,6 +22,7 @@ export function SettingsView({
   onAddPerson,
   onDropSample,
   onClearEverything,
+  onSignOutAndClear,
   cloud,
 }: {
   lang: LanguageCode;
@@ -32,6 +33,7 @@ export function SettingsView({
   onAddPerson: () => void;
   onDropSample: () => void;
   onClearEverything: () => void;
+  onSignOutAndClear: () => Promise<ApiErrorCode | null>;
   cloud: {
     status: CloudStatus;
     signIn: (mode: "login" | "signup", email: string, password: string) => Promise<ApiErrorCode | null>;
@@ -100,6 +102,7 @@ export function SettingsView({
         onSyncNow={() => void cloud.syncNow()}
         onReplace={() => void cloud.replaceWithBackup()}
         onSignOut={() => void cloud.signOut()}
+        onSignOutAndClear={onSignOutAndClear}
       />
 
       {cloud.status.name === "off" ? (

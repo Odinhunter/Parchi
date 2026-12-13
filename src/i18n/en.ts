@@ -218,7 +218,7 @@ export const en = {
   "onb.hxTitleYou": "Your Health History",
   "onb.hxNote": "Take a 3 minute call to help us build a better health profile",
   "onb.finish": "Open my health card",
-  "onb.privacy": "No account needed. Your family's details stay on this phone unless you turn on cloud backup.",
+  "onb.privacy": "Your family's records are kept on this phone and backed up to your account, so they open on any phone. Try the sample family without an account.",
   "onb.step": "Step {n} of {total}",
 
   // Past visits
@@ -562,8 +562,8 @@ export const en = {
   "cloud.failed": "Sync failed. Your records are safe on this phone.",
   "cloud.retry": "Retry",
   "cloud.syncNow": "Sync now",
-  "cloud.signOut": "Sign out (records stay on this phone)",
-  "cloud.signedOutRemote": "Signed out. Your records are still on this phone.",
+  "cloud.signOut": "Sign out and remove records from this phone",
+  "cloud.signedOutRemote": "You were signed out. Sign in again to keep backing up. Your records are still on this phone.",
   "cloud.choice": "This phone already has its own records. Replace them with the backup from {email}?",
   "cloud.choiceNote": "Download your records first if you want to keep them.",
   "cloud.replace": "Replace with backup",
@@ -573,8 +573,17 @@ export const en = {
   "cloud.err.offline": "No internet connection. Try again.",
   "cloud.err.busy": "Too many tries. Wait a minute, then try again.",
   "cloud.err.generic": "Could not reach the backup. Try again.",
-  "cloud.err.noFamily": "This account has no records yet. Set up your family first, then back up from Settings.",
+  "cloud.err.noFamily": "This account has no records yet. Tap Start to set up your family.",
   "onb.signIn": "Already use Parchi? Sign in",
+  "onb.account": "Save your family's records",
+  "onb.accountNote": "Your family's records (visits, medicines, papers' readings, health history) stay on this phone and are backed up to Parchi's server in Mumbai, so they open on another phone too. Photos and recordings stay on this phone.",
+  "cloud.required": "Your family's records are backed up to an account, so they are safe if this phone is lost. Sign in or create an account to continue.",
+  "cloud.signOutNote": "Signing out backs up the last changes, then removes the family's records from this phone. Visits, medicines, readings and health history stay in your account.",
+  "cloud.signOutConfirm": "Remove the family's records from this phone? Photos and recordings are only on this phone and will be deleted.",
+  "cloud.signOutYes": "Sign out and remove",
+  "cloud.unreachableNote": "The backup can't be reached right now. You can carry on, and this phone will ask for the account again later.",
+  "cloud.continueHere": "Continue on this phone for now",
+  "cloud.signOutFailed": "Could not finish the backup, so you are still signed in. Connect to the internet and try again.",
   "onb.signInNote": "Sign in with the account you backed up to. Your family’s records will come to this phone.",
 } as const;
 
