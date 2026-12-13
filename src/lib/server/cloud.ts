@@ -30,8 +30,10 @@ const REFRESH_MARGIN_S = 60;
 // Its own limits, separate from the Sarvam budget: a family's sync is cheap,
 // and mentors on one venue Wi-Fi share one address.
 const cloudGuard = createGuard({
-  RATE_LIMIT_PER_MINUTE: "120",
-  GLOBAL_RATE_LIMIT_PER_MINUTE: "1000",
+  // Photos and recordings go one per request, so a new phone fetching a
+  // family's files makes many in a row.
+  RATE_LIMIT_PER_MINUTE: "300",
+  GLOBAL_RATE_LIMIT_PER_MINUTE: "2000",
   DAILY_SARVAM_CALL_LIMIT: String(Number.MAX_SAFE_INTEGER),
 });
 
@@ -178,7 +180,8 @@ export async function familyFor(db: SupabaseClient): Promise<{ familyId: string 
   if (start.error) return { refused: start.error.code === "42501" || start.error.code === "PGRST301" ? signedOut() : apiError("upstream_error") };
   const row = (start.data as Array<{ family_id: string; consented: boolean }> | null)?.[0];
   if (!row) return { refused: apiError("upstream_error") };
-  // Nothing is saved or sent back until the account agreed to the current privacy notice.
-  if (!row.consented) return { refused: clearSessionCookies(apiError("consent_needed")) };
+  // Nothing is saved or sent back until the account agreed to the current
+  // privacy notice. The session stays: the phone asks, then sends the agreement.
+  if (!row.consented) return { refused: apiError("consent_needed") };
   return { familyId: row.family_id };
 }

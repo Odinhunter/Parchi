@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 /**
  * The database's row rules, tested against the real Supabase project with two
@@ -82,6 +82,11 @@ describe.skipIf(!enabled)("cloud row rules (live Supabase)", () => {
     });
     expect(pushed.error).toBeNull();
   }, 60_000);
+
+  // Stored files are not removed by deleting the test users in SQL: remove them here.
+  afterAll(async () => {
+    await a?.db.storage.from("media").remove([`${a.family}/visit-photo/va`]);
+  });
 
   it("ensure_family is safe to call twice", async () => {
     const again = await a.db.rpc("ensure_family");

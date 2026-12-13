@@ -4,12 +4,12 @@ import { useId, useState } from "react";
 import { t } from "@/i18n";
 import type { ApiErrorCode } from "@/lib/api-errors";
 import type { SignInMode } from "@/lib/client/cloud";
-import type { Consent } from "@/lib/cloud/protocol";
+import { NOTICE_VERSION, type Consent } from "@/lib/cloud/protocol";
 import { downloadRecords } from "@/lib/client/records-io";
 import { formatTime } from "@/lib/format";
 import type { LanguageCode } from "@/lib/languages";
 import styles from "../app.module.css";
-import { CloudSignInForm } from "../CloudSignInForm";
+import { cloudErrorKey, CloudSignInForm, ConsentNotice } from "../CloudSignInForm";
 import type { CloudStatus } from "../useCloud";
 
 /**
@@ -27,6 +27,7 @@ export function CloudSection({
   onSignOut,
   onSignOutAndClear,
   onDeleteAccount,
+  onAgree,
   required = false,
   onContinueHere,
 }: {
@@ -43,6 +44,8 @@ export function CloudSection({
   onSignOutAndClear: () => Promise<ApiErrorCode | null>;
   /** Deletes the account and its backup (withdraws consent), then clears this phone. Returns an error, or null. */
   onDeleteAccount: () => Promise<ApiErrorCode | null>;
+  /** Agrees to the privacy notice for the signed-in account (one that has not yet). Returns an error, or null. */
+  onAgree: (consent: Consent) => Promise<ApiErrorCode | null>;
   /** An account is required: the sign-in form is open and cannot be closed. */
   required?: boolean;
   /** With `required`: carry on on the phone for now when the backup can't be reached. */
@@ -56,6 +59,10 @@ export function CloudSection({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
+  const [agreeBox, setAgreeBox] = useState(false);
+  const [permissionBox, setPermissionBox] = useState(false);
+  const [agreeing, setAgreeing] = useState(false);
+  const [agreeError, setAgreeError] = useState<ApiErrorCode | "boxes" | null>(null);
   if (status.name === "off") return null;
 
   return (
@@ -71,9 +78,7 @@ export function CloudSection({
               lang,
               status.message === "signedOutRemote"
                 ? "cloud.signedOutRemote"
-                : status.message === "consentNeeded"
-                  ? "cloud.consentNeeded"
-                  : required
+                : required
                     ? "cloud.required"
                     : "cloud.note",
             )}
@@ -97,6 +102,38 @@ export function CloudSection({
               }}
             />
           )}
+        </>
+      )}
+
+      {status.name === "needsConsent" && (
+        <>
+          <p className={styles.recordsNote} role="status">
+            {t(lang, "cloud.consentNeeded")}
+          </p>
+          <ConsentNotice lang={lang} agree={agreeBox} permission={permissionBox} onAgree={setAgreeBox} onPermission={setPermissionBox} />
+          {agreeError && (
+            <p className={styles.cloudError} role="alert">
+              {t(lang, agreeError === "boxes" ? "cloud.err.consent" : cloudErrorKey(agreeError))}
+            </p>
+          )}
+          <button
+            type="button"
+            className={styles.primaryBtn}
+            disabled={agreeing}
+            onClick={async () => {
+              if (!agreeBox || !permissionBox) return setAgreeError("boxes");
+              setAgreeing(true);
+              setAgreeError(null);
+              const code = await onAgree({ version: NOTICE_VERSION, familyPermission: true });
+              setAgreeing(false);
+              if (code) setAgreeError(code);
+            }}
+          >
+            {t(lang, "cloud.agree")}
+          </button>
+          <button type="button" className={styles.ghostBtn} disabled={agreeing} onClick={onSignOut}>
+            {t(lang, "cloud.cancel")}
+          </button>
         </>
       )}
 

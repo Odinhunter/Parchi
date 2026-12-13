@@ -45,6 +45,7 @@ export function SettingsView({
     syncNow: () => Promise<void>;
     replaceWithBackup: () => Promise<void>;
     signOut: () => Promise<void>;
+    agree: (consent: Consent) => Promise<ApiErrorCode | null>;
   };
 }) {
   const [confirmClear, setConfirmClear] = useState(false);
@@ -110,6 +111,7 @@ export function SettingsView({
         onSignOut={() => void cloud.signOut()}
         onSignOutAndClear={onSignOutAndClear}
         onDeleteAccount={onDeleteAccount}
+        onAgree={cloud.agree}
       />
 
       {cloud.status.name === "off" ? (

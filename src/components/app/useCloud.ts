@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApiErrorCode } from "@/lib/api-errors";
-import { cloudAvailable, loadCloudState, signIn, signOut, syncNow, type SignInMode } from "@/lib/client/cloud";
+import { cloudAvailable, loadCloudState, sendConsent, signIn, signOut, syncNow, type SignInMode } from "@/lib/client/cloud";
 import type { Consent } from "@/lib/cloud/protocol";
 import { countWaitingMedia, syncMedia } from "@/lib/client/media-sync";
 
@@ -12,11 +12,12 @@ import { countWaitingMedia, syncMedia } from "@/lib/client/media-sync";
  */
 export type CloudStatus =
   | { name: "off" } // this server has no cloud backup
-  | { name: "signedOut"; message: "signedOutRemote" | "consentNeeded" | null }
+  | { name: "signedOut"; message: "signedOutRemote" | null }
   | { name: "syncing"; email: string }
   | { name: "backedUp"; email: string; at: number }
   | { name: "failed"; email: string; code: ApiErrorCode }
-  | { name: "needsChoice"; email: string };
+  | { name: "needsChoice"; email: string }
+  | { name: "needsConsent"; email: string }; // signed in, but has not agreed to the current privacy notice
 
 /** How long after a change on this phone to send it. */
 const DEBOUNCE_MS = 3000;
@@ -69,7 +70,9 @@ export function useCloud(onChanged: () => Promise<void>, changeSignal: unknown) 
     } else if (outcome.needsChoice) {
       setStatus({ name: "needsChoice", email: state.email });
     } else if (outcome.signedOut) {
-      setStatus({ name: "signedOut", message: outcome.code === "consent_needed" ? "consentNeeded" : "signedOutRemote" });
+      setStatus({ name: "signedOut", message: "signedOutRemote" });
+    } else if (outcome.code === "consent_needed") {
+      setStatus({ name: "needsConsent", email: state.email });
     } else {
       setStatus({ name: "failed", email: state.email, code: outcome.code });
     }
@@ -129,10 +132,21 @@ export function useCloud(onChanged: () => Promise<void>, changeSignal: unknown) 
 
   const replaceWithBackup = useCallback(() => run({ replaceLocal: true }), [run]);
 
+  /** Agrees to the privacy notice for the signed-in account, then syncs. */
+  const agree = useCallback(
+    async (consent: Consent): Promise<ApiErrorCode | null> => {
+      const code = await sendConsent(consent);
+      if (code) return code;
+      await run();
+      return null;
+    },
+    [run],
+  );
+
   const signOutHere = useCallback(async () => {
     await signOut();
     setStatus({ name: "signedOut", message: null });
   }, [setStatus]);
 
-  return { status, mediaWaiting, syncNow: run, signIn: signInAndSync, replaceWithBackup, signOut: signOutHere };
+  return { status, mediaWaiting, syncNow: run, signIn: signInAndSync, replaceWithBackup, signOut: signOutHere, agree };
 }

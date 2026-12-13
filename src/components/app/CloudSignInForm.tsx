@@ -85,6 +85,12 @@ export function CloudSignInForm({
     const result = await onSubmit(mode, email.trim(), password, consent, mode === "reset" ? code.trim() : undefined);
     setBusy(false);
     showResult(result);
+    // The new password is set, but the account has not agreed to the notice:
+    // the code is used up, so carry on as a sign-in with the new password.
+    if (mode === "reset" && result === "consent_needed") {
+      setStage("signIn");
+      setCode("");
+    }
   };
 
   const sendCode = async (e?: FormEvent) => {
@@ -278,7 +284,7 @@ function usePasswordReset(): boolean {
  * kept, why, where, for how long, and how to withdraw or complain. The two
  * boxes start unticked; an account is created only when both are ticked.
  */
-function ConsentNotice({
+export function ConsentNotice({
   lang,
   agree,
   permission,

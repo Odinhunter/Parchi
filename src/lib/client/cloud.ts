@@ -262,8 +262,7 @@ export type SyncOutcome =
 
 function failure(err: unknown): SyncOutcome {
   const code = err instanceof CloudError ? err.code : "upstream_error";
-  // An account that has not agreed to the current privacy notice is signed out here; signing in asks for the agreement.
-  return { ok: false, needsChoice: false, code, signedOut: code === "signed_out" || code === "consent_needed" };
+  return { ok: false, needsChoice: false, code, signedOut: code === "signed_out" };
 }
 
 /**
@@ -334,6 +333,18 @@ export function signIn(
       return { ok: true } as const;
     } catch (err) {
       return { ok: false, code: err instanceof CloudError ? err.code : "upstream_error" } as const;
+    }
+  });
+}
+
+/** Records the signed-in account's agreement to the current privacy notice. Returns an error code, or null. */
+export function sendConsent(consent: Consent): Promise<ApiErrorCode | null> {
+  return serial(async () => {
+    try {
+      await post("consent", { consent });
+      return null;
+    } catch (err) {
+      return err instanceof CloudError ? err.code : "upstream_error";
     }
   });
 }
