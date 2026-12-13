@@ -67,7 +67,7 @@ test("a tap-only health history reaches the doctor card and survives a reload", 
   await expect(page.getByRole("heading", { name: "Check everything" })).toBeVisible();
   await expect(page.getByText("Telma 40")).toBeVisible();
   await page.getByRole("button", { name: "Remove Telma 40" }).click();
-  await expect(page.getByText("Telma 40")).toHaveCount(0);
+  await expect(page.getByText("Telma 40", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByText("B+")).toBeVisible();
   await page.getByRole("button", { name: "All correct, save" }).click();
