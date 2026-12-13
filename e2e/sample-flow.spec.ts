@@ -164,3 +164,27 @@ test("an unclear name can be checked against the paper, undone, and the doctor s
   await expect(page.getByRole("dialog")).toHaveCount(0);
   noErrors();
 });
+
+test("Home keeps an unclear name flagged, names who the visit is for, and a dose marked taken can be undone", async ({ page }) => {
+  const noErrors = watchForErrors(page);
+  await page.goto("/app?sample=1");
+  await expect(page.getByRole("heading", { name: "Hello, Lakshmi" })).toBeVisible();
+  await expect(page.getByText("For Lakshmi", { exact: true })).toBeVisible();
+
+  // Switching person changes whose visit Speak records.
+  await page.getByRole("radio", { name: /Ramesh/ }).click();
+  await expect(page.getByText("For Ramesh", { exact: true })).toBeVisible();
+  await page.getByRole("radio", { name: /Lakshmi/ }).click();
+
+  // Taken, then Undo: the dose comes back as not taken.
+  const next = page.getByRole("region", { name: en("nextDose") });
+  await expect(next).toContainText("Metformin");
+  await expect(next).toContainText(en("pleaseCheck"));
+  await next.getByRole("button", { name: en("taken"), exact: true }).click();
+  await expect(page.getByRole("button", { name: /^Undo: / })).toBeVisible();
+  await page.getByRole("button", { name: /^Undo: / }).click();
+  await expect(page.getByRole("button", { name: /^Undo: / })).toHaveCount(0);
+  await expect(next).toContainText("Metformin");
+
+  noErrors();
+});

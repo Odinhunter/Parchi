@@ -54,6 +54,8 @@ export function ConfirmView({
   const fromList = draft.plan.medicines.some((m) => m.salt || (m.candidates?.length ?? 0) > 0);
   const unchecked = draft.plan.medicines.some((m) => m.nameStatus === "unverified");
   const doctor = isDoctorSaid(draft.plan.speaker);
+  // Names to check against the paper: said once more right next to "Yes, correct", so it is not missed.
+  const unclear = draft.plan.medicines.filter((m) => m.nameStatus === "unclear").length;
   // One note at most: how the names were checked.
   const note = fromList ? "fromListNote" : unchecked ? (draft.photo || draft.sample ? "namesFromPhotoOnly" : "namesNotChecked") : null;
   return (
@@ -108,6 +110,12 @@ export function ConfirmView({
         )}
       </div>
       <div className={styles.footer}>
+        {unclear > 0 && (
+          <p className={styles.openCheck} lang={htmlLang(lang)}>
+            <Icon name="alert" size={20} />
+            <span>{unclear === 1 ? t(lang, "namesToCheckOne") : t(lang, "namesToCheck", { n: unclear })}</span>
+          </p>
+        )}
         <button type="button" className={styles.primaryBtn} onClick={onYes} disabled={saving} aria-busy={saving}>
           {saving ? <span className={styles.spinner} aria-hidden="true" /> : <Icon name="check" size={28} />}
           <L lang={lang} k="yesCorrect" big />

@@ -330,6 +330,8 @@ export const deleteBackground = (personId: string) => remove("background", perso
 
 export const loadDoses = () => getAll<DoseTaken>("doses");
 export const saveDose = (dose: DoseTaken) => put("doses", dose);
+/** Forgets a dose marked taken by mistake (the short Undo after "Taken"). */
+export const deleteDose = (key: string) => remove("doses", key);
 
 export async function getCachedSpeech(key: string): Promise<Blob | null> {
   const d = await db();

@@ -2477,3 +2477,40 @@
     animation: none;
   }
 }
+
+/* The short Undo after "Taken": takes no room when empty. */
+.takenUndoSlot:empty {
+  display: none;
+}
+
+/* "For Lakshmi" above "Hand the phone to the doctor": the person follows the selection. */
+.micHelp .micFor {
+  display: block;
+  color: var(--c-brand-strong);
+  font-size: var(--t-lg);
+}
+
+/* Read-back and saved screen: how many names are still to check, in amber, next to the answer. */
+.openCheck {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--touch-sm);
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--c-warn-soft);
+  color: var(--c-warn-ink);
+  font-weight: 600;
+  text-align: left;
+}
+
+.openCheck > span {
+  flex: 1 1 auto;
+}
+
+button.openCheck {
+  touch-action: manipulation;
+}

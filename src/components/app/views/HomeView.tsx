@@ -7,7 +7,7 @@ import type { Person } from "@/lib/people";
 import { nextDose, type Dose } from "@/lib/schedule";
 import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
-import { both, Icon, TimeTile } from "../ui";
+import { both, CheckTag, Icon, TakenUndoBar, TimeTile, type TakenUndo } from "../ui";
 
 /**
  * Who the visit is for, what to take next, and the big Speak button. The
@@ -31,6 +31,7 @@ export function HomeView({
   onSample,
   onToday,
   onTaken,
+  undoTaken,
   onSettings,
   history,
   onHistory,
@@ -54,6 +55,8 @@ export function HomeView({
   onSample: () => void;
   onToday: () => void;
   onTaken: (dose: Dose) => void;
+  /** The dose just marked taken, with a short Undo. */
+  undoTaken: TakenUndo;
   onSettings: () => void;
   /** The active person's health history: how many topics are answered. */
   history: { done: number; total: number } | null;
@@ -112,6 +115,12 @@ export function HomeView({
                 {next.tomorrow ? `${t(lang, "tomorrow")} · ` : ""}
                 {formatTime(next.dose.at, lang)}
               </span>
+              {/* An unclear name keeps its flag here too, not only on Medicines. */}
+              {next.dose.medicine.nameStatus === "unclear" && (
+                <span className={styles.nextFlag}>
+                  <CheckTag lang={lang} checked={!!next.dose.medicine.checkedAt} />
+                </span>
+              )}
             </span>
           </button>
           {next.tomorrow ? (
@@ -125,6 +134,8 @@ export function HomeView({
           )}
         </section>
       )}
+
+      <TakenUndoBar lang={lang} undo={undoTaken} />
 
       <div className={styles.micArea}>
         <span className={styles.micWrap}>
@@ -145,6 +156,8 @@ export function HomeView({
           </ViewTransition>
         </span>
         <p id="mic-help" className={styles.micHelp}>
+          {/* Whose visit this records, so a switch of person is never missed. */}
+          {active && <strong className={styles.micFor}>{t(lang, "forPerson", { name: firstName(active.name) })}</strong>}
           {t(lang, "handToDoctor")}
         </p>
         {live && (

@@ -36,6 +36,28 @@ export function both(lang: LanguageCode, k: StringKey, vars?: Record<string, str
   return lang === "en-IN" ? local : `${local} (${caption(k, vars)})`;
 }
 
+/** What "Taken" just did, with a few seconds to take it back (an accidental tap). */
+export type TakenUndo = { label: string; onUndo: () => void } | null;
+
+export function TakenUndoBar({ lang, undo }: { lang: LanguageCode; undo: TakenUndo }) {
+  // The live region stays in place so screen readers announce the bar when it appears.
+  return (
+    <div role="status" className={styles.takenUndoSlot}>
+      {undo && (
+        <div className={styles.undo} lang={htmlLang(lang)}>
+          <span>
+            {/* Medicine names stay in English letters. */}
+            {t(lang, "takenMedicine", { name: undo.label })}
+          </span>
+          <button type="button" className={styles.undoBtn} onClick={undo.onUndo} aria-label={`${both(lang, "undo")}: ${undo.label}`}>
+            {t(lang, "undo")}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Solid dot: the doctor said it. Hollow dot: the patient (or someone else) said it. */
 export function SourceDot({ doctor }: { doctor: boolean }) {
   return <span className={doctor ? styles.dotSolid : styles.dotHollow} aria-hidden="true" />;
